@@ -7,14 +7,14 @@ import { Button } from '@/components/ui/Button'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { Input } from '@/components/ui/Input'
 import { PasswordInput } from '@/components/ui/PasswordInput'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { loginSchema, type LoginValues } from '@/lib/validation'
 import { useAuthStore } from '@/store/authStore'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export default function LoginPage() {
-  useDocumentTitle('Log in')
+  usePageMeta({ title: 'Log in', noindex: true })
   const navigate = useNavigate()
   const location = useLocation()
   const { user, signIn } = useAuthStore()

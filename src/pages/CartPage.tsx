@@ -5,14 +5,14 @@ import { Button, ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { QuantityStepper } from '@/components/ui/QuantityStepper'
 import { brandsById } from '@/data/brands'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { buildLines, FREE_SHIPPING_THRESHOLD, summarize } from '@/lib/cart'
 import { formatPrice } from '@/lib/format'
 import { getProductImage } from '@/lib/productImage'
 import { useCartStore } from '@/store/cartStore'
 
 export default function CartPage() {
-  useDocumentTitle('Your cart')
+  usePageMeta({ title: 'Your cart', noindex: true })
   const items = useCartStore((s) => s.items)
   const { setQuantity, removeItem, clear } = useCartStore.getState()
   const [notice, setNotice] = useState(false)

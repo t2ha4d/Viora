@@ -2,3 +2,5 @@ dist
 legacy
 node_modules
 package-lock.json
+public/sitemap.xml
+public/robots.txt

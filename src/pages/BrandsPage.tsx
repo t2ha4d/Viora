@@ -4,10 +4,14 @@ import { ProductCard } from '@/components/product/ProductCard'
 import { Container } from '@/components/ui/Container'
 import { brands } from '@/data/brands'
 import { products } from '@/data/products'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 
 export default function BrandsPage() {
-  useDocumentTitle('Brands')
+  usePageMeta({
+    title: 'Brands',
+    description:
+      'Explore the fragrance houses at Viora: Dior, Chanel, Givenchy, Yves Saint Laurent, Hugo Boss, Burberry, Gucci and Jean Paul Gaultier.',
+  })
 
   return (
     <>

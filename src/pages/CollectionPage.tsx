@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { products } from '@/data/products'
 import { useCatalogFilters } from '@/hooks/useCatalogFilters'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { applyFilters, countActiveFilters, SORT_OPTIONS, type SortKey } from '@/lib/catalog'
 import { brandsById } from '@/data/brands'
 
@@ -22,7 +22,12 @@ export default function CollectionPage() {
   const activeCount = countActiveFilters(filters)
 
   const onlyBrand = filters.brands.length === 1 ? brandsById[filters.brands[0]].name : null
-  useDocumentTitle(onlyBrand ? `${onlyBrand} perfumes` : 'Collection')
+  usePageMeta({
+    title: onlyBrand ? `${onlyBrand} perfumes` : 'Collection',
+    description: onlyBrand
+      ? `Shop ${onlyBrand} perfumes at Viora. Compare sizes, notes and prices.`
+      : 'Browse designer fragrances for women and men. Filter by brand, gender and price, or search by name and scent notes.',
+  })
 
   // The header's search icon links here with #search.
   useEffect(() => {
@@ -114,6 +119,7 @@ export default function CollectionPage() {
             </p>
           </div>
 
+          <h2 className="sr-only">Results</h2>
           {results.length > 0 ? (
             <ul className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
               {results.map((p) => (

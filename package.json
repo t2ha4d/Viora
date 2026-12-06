@@ -6,6 +6,7 @@
   "description": "Viora - luxury perfume storefront demo (React + TypeScript)",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/generate-seo-files.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",

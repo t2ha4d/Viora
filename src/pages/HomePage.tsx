@@ -4,12 +4,28 @@ import { NewArrivals } from '@/components/home/NewArrivals'
 import { ShopByGender } from '@/components/home/ShopByGender'
 import { Testimonials } from '@/components/home/Testimonials'
 import { WhyViora } from '@/components/home/WhyViora'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { usePageMeta } from '@/hooks/usePageMeta'
+import { absoluteUrl, SITE_NAME } from '@/lib/site'
 
 export default function HomePage() {
-  useDocumentTitle()
+  usePageMeta()
   return (
     <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'Organization',
+              name: SITE_NAME,
+              url: absoluteUrl('/'),
+              logo: absoluteUrl('/favicon.svg'),
+            },
+            { '@type': 'WebSite', name: SITE_NAME, url: absoluteUrl('/') },
+          ],
+        }}
+      />
       <Hero />
       <BrandStrip />
       <WhyViora />

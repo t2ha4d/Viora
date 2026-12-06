@@ -7,14 +7,14 @@ import { Button } from '@/components/ui/Button'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { Input } from '@/components/ui/Input'
 import { PasswordInput } from '@/components/ui/PasswordInput'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 import { signupSchema, type SignupValues } from '@/lib/validation'
 import { useAuthStore } from '@/store/authStore'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export default function SignupPage() {
-  useDocumentTitle('Sign up')
+  usePageMeta({ title: 'Sign up', noindex: true })
   const navigate = useNavigate()
   const { user, signIn } = useAuthStore()
 

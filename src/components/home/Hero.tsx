@@ -7,7 +7,7 @@ export function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="on-dark relative isolate flex min-h-[calc(100svh-4rem)] items-end overflow-hidden bg-night-900 sm:min-h-[min(46rem,calc(100svh-5rem))] sm:items-center"
+      className="on-dark relative isolate flex min-h-[calc(100svh-4rem)] items-end overflow-hidden bg-night-900 lg:min-h-[min(46rem,calc(100svh-5rem))] lg:items-center"
     >
       <img
         src={hero1600}
@@ -17,21 +17,21 @@ export function Hero() {
         width={1600}
         height={865}
         fetchPriority="high"
-        className="absolute inset-x-0 top-0 -z-20 h-[62%] w-full object-cover object-[50%_30%] lg:inset-y-0 lg:left-auto lg:right-0 lg:h-full lg:w-[72%] lg:object-center lg:[mask-image:linear-gradient(to_right,transparent,black_40%)]"
+        className="absolute inset-x-0 top-0 -z-20 h-[58svh] w-full object-cover object-[50%_30%] lg:inset-y-0 lg:left-auto lg:right-0 lg:h-full lg:w-[62%] xl:w-[72%] lg:object-center lg:[mask-image:linear-gradient(to_right,transparent,black_40%)]"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-linear-to-t from-night-900 from-45% via-night-900/60 via-65% to-transparent lg:bg-linear-to-r lg:from-night-900 lg:via-night-900/40 lg:to-transparent"
+        className="absolute inset-x-0 top-0 -z-10 h-[58svh] bg-linear-to-t from-night-900 from-5% via-night-900/50 via-45% to-transparent lg:inset-0 lg:h-auto lg:bg-linear-to-r lg:from-night-900 lg:from-45% lg:via-night-900/60 lg:via-65% lg:to-transparent xl:from-35% xl:via-55%"
       />
 
-      <Container className="pb-12 pt-[48svh] sm:py-24 lg:pt-24">
-        <div className="max-w-xl animate-fade-up">
+      <Container className="pb-12 pt-[52svh] lg:py-24">
+        <div className="max-w-xl animate-fade-up lg:max-w-lg xl:max-w-xl">
           <p className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-gold-500">
             Luxury perfumes
           </p>
           <h1
             id="hero-title"
-            className="text-5xl leading-[1.05] text-white sm:text-6xl lg:text-7xl"
+            className="text-5xl leading-[1.05] text-white sm:text-6xl lg:text-6xl xl:text-7xl"
           >
             Your first choice for <span className="text-gold-500">perfumes</span>
           </h1>

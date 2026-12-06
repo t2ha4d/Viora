@@ -11,7 +11,9 @@ import { QuantityStepper } from '@/components/ui/QuantityStepper'
 import { Rating } from '@/components/ui/Rating'
 import { brandsById } from '@/data/brands'
 import { products } from '@/data/products'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { usePageMeta } from '@/hooks/usePageMeta'
+import { absoluteUrl } from '@/lib/site'
 import { findProduct, relatedProducts } from '@/lib/catalog'
 import { formatPrice } from '@/lib/format'
 import { getProductImage } from '@/lib/productImage'
@@ -30,10 +32,57 @@ function ProductDetail({ product }: { product: Product }) {
   const size = product.sizes.find((s) => s.ml === ml) ?? product.sizes[0]
   const related = relatedProducts(products, product)
 
-  useDocumentTitle(`${brand.name} ${product.name}`)
+  const image = getProductImage(product.slug)
+  const prices = product.sizes.map((s) => s.price)
+
+  usePageMeta({
+    title: `${brand.name} ${product.name} ${product.concentration}`,
+    description: `${product.description} Available in ${product.sizes.map((s) => `${s.ml} ml`).join(', ')}.`,
+    image,
+    type: 'product',
+  })
 
   return (
     <>
+      {/* No aggregateRating: the demo ratings are invented, so they must not be marked up as real reviews. */}
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'Product',
+              name: `${brand.name} ${product.name}`,
+              description: product.description,
+              image: absoluteUrl(image),
+              brand: { '@type': 'Brand', name: brand.name },
+              category: product.concentration,
+              offers: {
+                '@type': 'AggregateOffer',
+                priceCurrency: 'USD',
+                lowPrice: Math.min(...prices),
+                highPrice: Math.max(...prices),
+                offerCount: prices.length,
+                availability: 'https://schema.org/InStock',
+                url: absoluteUrl(`/product/${product.slug}`),
+              },
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { name: 'Home', path: '/' },
+                { name: 'Collection', path: '/collection' },
+                { name: brand.name, path: `/collection?brand=${brand.id}` },
+                { name: product.name, path: `/product/${product.slug}` },
+              ].map((c, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                name: c.name,
+                item: absoluteUrl(c.path),
+              })),
+            },
+          ],
+        }}
+      />
       <Container className="pb-6 pt-8">
         <Breadcrumbs
           items={[
@@ -48,7 +97,7 @@ function ProductDetail({ product }: { product: Product }) {
       <Container className="grid gap-10 pb-16 lg:grid-cols-2 lg:gap-16">
         <div className="self-start overflow-hidden rounded-3xl border border-gold-300/70 bg-white p-8 sm:p-12">
           <img
-            src={getProductImage(product.slug)}
+            src={image}
             alt={`${brand.name} ${product.name} ${product.concentration} bottle`}
             width={500}
             height={500}

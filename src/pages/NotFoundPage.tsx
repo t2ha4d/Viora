@@ -1,9 +1,9 @@
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePageMeta } from '@/hooks/usePageMeta'
 
 export default function NotFoundPage() {
-  useDocumentTitle('Page not found')
+  usePageMeta({ title: 'Page not found', noindex: true })
   return (
     <Container className="py-24 text-center">
       <p className="font-accent text-7xl text-gold-700 sm:text-9xl" aria-hidden="true">
