@@ -1,0 +1,23 @@
+import { createBrowserRouter } from 'react-router-dom'
+import { Layout } from '@/components/layout/Layout'
+
+const page = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({
+  Component: (await load()).default,
+})
+
+export const router = createBrowserRouter([
+  {
+    path: '/',
+    Component: Layout,
+    children: [
+      { index: true, lazy: page(() => import('@/pages/HomePage')) },
+      { path: 'collection', lazy: page(() => import('@/pages/CollectionPage')) },
+      { path: 'brands', lazy: page(() => import('@/pages/BrandsPage')) },
+      { path: 'product/:slug', lazy: page(() => import('@/pages/ProductPage')) },
+      { path: 'cart', lazy: page(() => import('@/pages/CartPage')) },
+      { path: 'login', lazy: page(() => import('@/pages/LoginPage')) },
+      { path: 'signup', lazy: page(() => import('@/pages/SignupPage')) },
+      { path: '*', lazy: page(() => import('@/pages/NotFoundPage')) },
+    ],
+  },
+])
