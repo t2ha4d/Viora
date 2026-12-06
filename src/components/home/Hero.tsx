@@ -17,6 +17,7 @@ export function Hero() {
         width={1600}
         height={865}
         fetchPriority="high"
+        decoding="async"
         className="absolute inset-x-0 top-0 -z-20 h-[58svh] w-full object-cover object-[50%_30%] lg:inset-y-0 lg:left-auto lg:right-0 lg:h-full lg:w-[62%] xl:w-[72%] lg:object-center lg:[mask-image:linear-gradient(to_right,transparent,black_40%)]"
       />
       <div

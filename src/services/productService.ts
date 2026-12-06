@@ -20,11 +20,10 @@ export interface ProductService {
   getBrands(): Promise<Brand[]>
 }
 
-const products: Product[] = catalog.map((p) => ({
-  ...p,
-  brand: brandsById[p.brandId],
-  image: getProductImage(p.slug),
-}))
+const products: Product[] = catalog.map((p) => {
+  const { src, srcSet } = getProductImage(p.slug)
+  return { ...p, brand: brandsById[p.brandId], image: src, imageSrcSet: srcSet }
+})
 
 const localProductService: ProductService = {
   getProducts: (filters = {}) =>

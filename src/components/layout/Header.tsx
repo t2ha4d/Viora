@@ -57,7 +57,7 @@ export function Header() {
     <header className="on-dark sticky top-0 z-40 bg-night-900/95 backdrop-blur">
       <Container className="flex h-16 items-center justify-between gap-4 sm:h-20">
         <Link to="/" aria-label="Viora, home" className="shrink-0">
-          <Logo className="h-14 w-auto sm:h-16" />
+          <Logo className="h-11 w-auto sm:h-14" />
         </Link>
 
         <nav

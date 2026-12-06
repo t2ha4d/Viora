@@ -1,8 +1,8 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Container } from '@/components/ui/Container'
-import sauvageElixir from '@/assets/products/dior-sauvage-elixir.png'
-import libreIntense from '@/assets/products/ysl-libre-intense-edp.png'
+import sauvageElixir from '@/assets/products/dior-sauvage-elixir-500.webp'
+import libreIntense from '@/assets/products/ysl-libre-intense-edp-500.webp'
 
 const tiles = [
   {

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Rating } from '@/components/ui/Rating'
+import { ProductImage } from './ProductImage'
 import { formatPrice } from '@/lib/format'
 import type { Product } from '@/types'
 
@@ -9,11 +10,9 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-gold-300/70 bg-white transition-shadow duration-300 hover:shadow-xl hover:shadow-gold-500/20 focus-within:shadow-xl focus-within:shadow-gold-500/20">
       <div className="relative aspect-square overflow-hidden bg-white p-6">
-        <img
-          src={product.image}
-          alt=""
-          width={500}
-          height={500}
+        <ProductImage
+          product={product}
+          sizes="(min-width: 1024px) 220px, (min-width: 640px) 25vw, 30vw"
           loading="lazy"
           className="size-full object-contain transition-transform duration-500 group-hover:scale-105"
         />

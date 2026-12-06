@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ShoppingBag, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { ProductImage } from '@/components/product/ProductImage'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { ErrorMessage } from '@/components/ui/ErrorMessage'
@@ -79,11 +80,9 @@ export default function CartPage() {
                     aria-hidden="true"
                     tabIndex={-1}
                   >
-                    <img
-                      src={product.image}
-                      alt=""
-                      width={500}
-                      height={500}
+                    <ProductImage
+                      product={product}
+                      sizes="(min-width: 640px) 128px, 96px"
                       loading="lazy"
                       className="size-full object-contain p-2"
                     />

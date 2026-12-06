@@ -36,6 +36,8 @@ export interface Product {
   brand: Brand
   /** Image URL (a bundled asset today, a CDN URL once there is an API). */
   image: string
+  /** Optional `srcset` for responsive widths of `image`. */
+  imageSrcSet?: string
   gender: Gender
   concentration: Concentration
   family: ScentFamily

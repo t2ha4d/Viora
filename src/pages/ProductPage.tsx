@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ShoppingBag } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { FragranceNotes } from '@/components/product/FragranceNotes'
+import { ProductImage } from '@/components/product/ProductImage'
 import { ProductCard } from '@/components/product/ProductCard'
 import { SizeSelector } from '@/components/product/SizeSelector'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
@@ -95,11 +96,10 @@ function ProductDetail({ product }: { product: Product }) {
 
       <Container className="grid gap-10 pb-16 lg:grid-cols-2 lg:gap-16">
         <div className="self-start overflow-hidden rounded-3xl border border-gold-300/70 bg-white p-8 sm:p-12">
-          <img
-            src={image}
+          <ProductImage
+            product={product}
+            sizes="(min-width: 1024px) 420px, 80vw"
             alt={`${brand.name} ${product.name} ${product.concentration} bottle`}
-            width={500}
-            height={500}
             fetchPriority="high"
             className="mx-auto aspect-square w-full max-w-md object-contain"
           />

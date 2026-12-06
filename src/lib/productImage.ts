@@ -1,11 +1,29 @@
-const images = import.meta.glob<string>('../assets/products/*.{png,webp}', {
+const images = import.meta.glob<string>('../assets/products/*.webp', {
   eager: true,
   import: 'default',
 })
 
-/** Resolves a product slug to its bundled image URL. */
-export function getProductImage(slug: string): string {
-  const entry = Object.entries(images).find(([path]) => path.includes(`/${slug}.`))
-  if (!entry) throw new Error(`Missing product image for "${slug}"`)
-  return entry[1]
+export interface ProductImageUrls {
+  /** The largest version, used as the plain `src` fallback. */
+  src: string
+  /** All widths, for the `srcset` attribute. */
+  srcSet: string
+}
+
+const FILE_NAME = /([^/]+)-(\d+)\.webp$/
+
+/** Resolves a product slug to its bundled images (`<slug>-300.webp` and `<slug>-500.webp`). */
+export function getProductImage(slug: string): ProductImageUrls {
+  const variants = Object.entries(images)
+    .flatMap(([path, url]) => {
+      const match = FILE_NAME.exec(path)
+      return match && match[1] === slug ? [{ url, width: Number(match[2]) }] : []
+    })
+    .sort((a, b) => a.width - b.width)
+
+  if (variants.length === 0) throw new Error(`Missing product image for "${slug}"`)
+  return {
+    src: variants[variants.length - 1].url,
+    srcSet: variants.map((v) => `${v.url} ${v.width}w`).join(', '),
+  }
 }
