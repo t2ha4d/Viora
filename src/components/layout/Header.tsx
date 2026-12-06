@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Menu, Search, ShoppingBag, User, X } from 'lucide-react'
+import { LogOut, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
 import { Logo } from '@/components/ui/Logo'
+import { useAuthStore } from '@/store/authStore'
 import { useCartCount } from '@/store/cartStore'
 import { cn } from '@/lib/cn'
 
@@ -36,6 +37,7 @@ export function Header() {
   const { pathname, search } = useLocation()
   const query = new URLSearchParams(search)
   const cartCount = useCartCount()
+  const { user, signOut } = useAuthStore()
   const open = openPath === pathname
 
   useEffect(() => {
@@ -106,9 +108,21 @@ export function Header() {
               </span>
             )}
           </Link>
-          <Link to="/login" className={iconLink} aria-label="Log in">
-            <User size={20} aria-hidden="true" />
-          </Link>
+          {user ? (
+            <button
+              type="button"
+              className={iconLink}
+              aria-label={`Log out ${user.name}`}
+              title={`Log out ${user.name}`}
+              onClick={signOut}
+            >
+              <LogOut size={20} aria-hidden="true" />
+            </button>
+          ) : (
+            <Link to="/login" className={iconLink} aria-label="Log in">
+              <User size={20} aria-hidden="true" />
+            </Link>
+          )}
           <button
             ref={toggleRef}
             type="button"
