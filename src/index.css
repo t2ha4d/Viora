@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-gold-300: #e7d19f;
+  --color-gold-500: #d7b870;
+  --color-gold-700: #907841;
+  --color-gold-900: #554318;
+  --color-night-900: #04091e;
+
+  --font-display: 'Poiret One', system-ui, sans-serif;
+}
