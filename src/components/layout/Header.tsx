@@ -82,7 +82,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center">
-          <Link to="/collection" className={iconLink} aria-label="Search perfumes">
+          <Link to="/collection#search" className={iconLink} aria-label="Search perfumes">
             <Search size={20} aria-hidden="true" />
           </Link>
           <Link to="/cart" className={iconLink} aria-label="Shopping cart">

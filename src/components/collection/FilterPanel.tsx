@@ -1,0 +1,97 @@
+import { brands } from '@/data/brands'
+import { products } from '@/data/products'
+import { startingPrice, type CatalogFilters } from '@/lib/catalog'
+import { formatPrice } from '@/lib/format'
+import type { Gender } from '@/types'
+
+const prices = products.map(startingPrice)
+const MIN_PRICE = Math.floor(Math.min(...prices) / 10) * 10
+const MAX_PRICE = Math.ceil(Math.max(...prices) / 10) * 10
+
+const genderOptions: { value: Gender | null; label: string }[] = [
+  { value: null, label: 'All' },
+  { value: 'women', label: 'Women' },
+  { value: 'men', label: 'Men' },
+]
+
+const legend = 'mb-3 font-accent text-lg text-gold-900'
+const choice = 'flex cursor-pointer items-center gap-3 py-1.5 text-sm'
+const control = 'size-5 shrink-0 accent-gold-700'
+
+interface FilterPanelProps {
+  filters: CatalogFilters
+  onChange: (patch: Partial<CatalogFilters>) => void
+}
+
+export function FilterPanel({ filters, onChange }: FilterPanelProps) {
+  const toggleBrand = (id: string) =>
+    onChange({
+      brands: filters.brands.includes(id)
+        ? filters.brands.filter((b) => b !== id)
+        : [...filters.brands, id],
+    })
+
+  const maxPrice = filters.maxPrice ?? MAX_PRICE
+
+  return (
+    <div className="space-y-8">
+      <fieldset>
+        <legend className={legend}>Gender</legend>
+        {genderOptions.map((o) => (
+          <label key={o.label} className={choice}>
+            <input
+              type="radio"
+              name="gender"
+              className={control}
+              checked={filters.gender === o.value}
+              onChange={() => onChange({ gender: o.value })}
+            />
+            {o.label}
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset>
+        <legend className={legend}>Brand</legend>
+        {brands.map((b) => {
+          const count = products.filter((p) => p.brandId === b.id).length
+          return (
+            <label key={b.id} className={choice}>
+              <input
+                type="checkbox"
+                className={control}
+                checked={filters.brands.includes(b.id)}
+                onChange={() => toggleBrand(b.id)}
+              />
+              <span className="flex-1">{b.name}</span>
+              <span className="text-neutral-600">{count}</span>
+            </label>
+          )
+        })}
+      </fieldset>
+
+      <div>
+        <label htmlFor="max-price" className={`${legend} block`}>
+          Starting price
+        </label>
+        <input
+          id="max-price"
+          type="range"
+          min={MIN_PRICE}
+          max={MAX_PRICE}
+          step={5}
+          value={maxPrice}
+          onChange={(e) => {
+            const v = Number(e.target.value)
+            onChange({ maxPrice: v >= MAX_PRICE ? null : v })
+          }}
+          aria-valuetext={`Up to ${formatPrice(maxPrice)}`}
+          className="h-6 w-full accent-gold-700"
+        />
+        <p className="mt-1 text-sm text-neutral-700">
+          {filters.maxPrice === null ? 'Any price' : `Up to ${formatPrice(maxPrice)}`}
+        </p>
+      </div>
+    </div>
+  )
+}

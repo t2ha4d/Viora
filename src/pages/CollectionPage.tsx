@@ -1,7 +1,141 @@
-import { PageStub } from '@/components/ui/PageStub'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { ChevronDown, SearchX, SlidersHorizontal, Search } from 'lucide-react'
+import { ActiveFilters } from '@/components/collection/ActiveFilters'
+import { FilterPanel } from '@/components/collection/FilterPanel'
+import { ProductCard } from '@/components/product/ProductCard'
+import { Button } from '@/components/ui/Button'
+import { Container } from '@/components/ui/Container'
+import { products } from '@/data/products'
+import { useCatalogFilters } from '@/hooks/useCatalogFilters'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { applyFilters, countActiveFilters, SORT_OPTIONS, type SortKey } from '@/lib/catalog'
+import { brandsById } from '@/data/brands'
 
 export default function CollectionPage() {
-  useDocumentTitle('Collection')
-  return <PageStub title="Collection" />
+  const { filters, update, reset } = useCatalogFilters()
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const searchRef = useRef<HTMLInputElement>(null)
+  const { hash } = useLocation()
+
+  const results = applyFilters(products, filters)
+  const activeCount = countActiveFilters(filters)
+
+  const onlyBrand = filters.brands.length === 1 ? brandsById[filters.brands[0]].name : null
+  useDocumentTitle(onlyBrand ? `${onlyBrand} perfumes` : 'Collection')
+
+  // The header's search icon links here with #search.
+  useEffect(() => {
+    if (hash === '#search') searchRef.current?.focus()
+  }, [hash])
+
+  return (
+    <>
+      <section className="on-dark bg-night-900 py-12 text-center sm:py-16">
+        <Container>
+          <h1 className="text-5xl text-gold-500 sm:text-6xl">{onlyBrand ?? 'The collection'}</h1>
+          <p className="mx-auto mt-3 max-w-lg text-gold-100">
+            Browse every fragrance, then narrow it down by brand, gender and price.
+          </p>
+        </Container>
+      </section>
+
+      <Container className="py-10 lg:grid lg:grid-cols-[16rem_1fr] lg:gap-12">
+        <aside aria-label="Filters" className="lg:sticky lg:top-28 lg:self-start">
+          <button
+            type="button"
+            className="mb-4 flex w-full items-center justify-between rounded-full border border-gold-700/60 bg-white px-5 py-3 font-semibold lg:hidden"
+            aria-expanded={filtersOpen}
+            aria-controls="filter-panel"
+            onClick={() => setFiltersOpen((v) => !v)}
+          >
+            <span className="flex items-center gap-2">
+              <SlidersHorizontal size={18} aria-hidden="true" />
+              Filters{activeCount > 0 && ` (${activeCount})`}
+            </span>
+            <ChevronDown
+              size={18}
+              aria-hidden="true"
+              className={filtersOpen ? 'rotate-180 transition-transform' : 'transition-transform'}
+            />
+          </button>
+          <div
+            id="filter-panel"
+            className={`${filtersOpen ? 'block' : 'hidden'} mb-8 rounded-2xl border border-gold-300/70 bg-white p-6 lg:mb-0 lg:block`}
+          >
+            <FilterPanel filters={filters} onChange={update} />
+          </div>
+        </aside>
+
+        <div>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="relative flex-1 sm:max-w-sm">
+              <label htmlFor="search" className="sr-only">
+                Search the collection
+              </label>
+              <Search
+                size={18}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gold-800"
+              />
+              <input
+                ref={searchRef}
+                id="search"
+                type="search"
+                value={filters.q}
+                onChange={(e) => update({ q: e.target.value })}
+                placeholder="Search name, brand or note"
+                className="h-12 w-full rounded-full border border-gold-700/60 bg-white pl-11 pr-5 placeholder:text-neutral-500 hover:border-gold-700"
+              />
+            </div>
+            <div className="flex items-center gap-3">
+              <label htmlFor="sort" className="text-sm font-medium">
+                Sort by
+              </label>
+              <select
+                id="sort"
+                value={filters.sort}
+                onChange={(e) => update({ sort: e.target.value as SortKey })}
+                className="h-12 rounded-full border border-gold-700/60 bg-white px-4 hover:border-gold-700"
+              >
+                {SORT_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="mt-5 space-y-3">
+            <ActiveFilters filters={filters} onChange={update} onReset={reset} />
+            <p role="status" className="text-sm text-neutral-700">
+              {results.length === 1 ? '1 perfume' : `${results.length} perfumes`}
+            </p>
+          </div>
+
+          {results.length > 0 ? (
+            <ul className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
+              {results.map((p) => (
+                <li key={p.id} className="flex">
+                  <ProductCard product={p} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="mt-6 rounded-2xl border border-dashed border-gold-700/50 px-6 py-16 text-center">
+              <SearchX size={40} aria-hidden="true" className="mx-auto text-gold-700" />
+              <h2 className="mt-4 text-3xl">No perfumes found</h2>
+              <p className="mx-auto mt-2 max-w-sm text-neutral-700">
+                Nothing matches those filters. Try removing one, or start over.
+              </p>
+              <Button onClick={reset} className="mt-6">
+                Clear all filters
+              </Button>
+            </div>
+          )}
+        </div>
+      </Container>
+    </>
+  )
 }
