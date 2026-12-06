@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import { Container } from '@/components/ui/Container'
-import { brands } from '@/data/brands'
+import { useBrands } from '@/hooks/useCatalog'
 
 export function BrandStrip() {
+  const { data: brands = [] } = useBrands()
   return (
     <section aria-label="Featured brands" className="border-b border-gold-300/70 bg-white">
       <Container>

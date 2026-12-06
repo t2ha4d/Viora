@@ -6,6 +6,7 @@ import { Logo } from '@/components/ui/Logo'
 import { useAuthStore } from '@/store/authStore'
 import { useCartCount } from '@/store/cartStore'
 import { cn } from '@/lib/cn'
+import { authService } from '@/services'
 
 const links = [
   { to: '/', label: 'Home', match: (p: string) => p === '/' },
@@ -114,7 +115,10 @@ export function Header() {
               className={iconLink}
               aria-label={`Log out ${user.name}`}
               title={`Log out ${user.name}`}
-              onClick={signOut}
+              onClick={() => {
+                void authService.logout()
+                signOut()
+              }}
             >
               <LogOut size={20} aria-hidden="true" />
             </button>

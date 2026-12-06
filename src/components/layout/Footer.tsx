@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { Container } from '@/components/ui/Container'
-import { brands } from '@/data/brands'
+import { useBrands } from '@/hooks/useCatalog'
 
 const linkClass = 'text-gold-100 transition-colors hover:text-gold-500'
 
 export function Footer() {
+  const { data: brands = [] } = useBrands()
   return (
     <footer className="on-dark border-t border-gold-500/20 bg-night-900 text-gold-100">
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">

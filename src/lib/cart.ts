@@ -1,4 +1,3 @@
-import { products } from '@/data/products'
 import type { CartItem, Product, SizeOption } from '@/types'
 
 export const MAX_QUANTITY = 10
@@ -7,18 +6,19 @@ export const FLAT_SHIPPING = 9
 
 export interface CartLine {
   item: CartItem
-  product: Product
-  size: SizeOption
+  /** Undefined when the product is no longer in the catalogue. */
+  product?: Product
+  size?: SizeOption
+  /** Zero for unavailable lines, so they never count towards the total. */
   lineTotal: number
 }
 
 /** Joins cart items with catalogue data. Prices always come from the catalogue, never from storage. */
-export function buildLines(items: CartItem[]): CartLine[] {
-  return items.flatMap((item) => {
+export function buildLines(items: CartItem[], products: Product[]): CartLine[] {
+  return items.map((item) => {
     const product = products.find((p) => p.id === item.productId)
     const size = product?.sizes.find((s) => s.ml === item.ml)
-    if (!product || !size) return []
-    return [{ item, product, size, lineTotal: size.price * item.quantity }]
+    return { item, product, size, lineTotal: size ? size.price * item.quantity : 0 }
   })
 }
 
@@ -30,18 +30,21 @@ export function summarize(lines: CartLine[]) {
 
 export const clampQuantity = (q: number) => Math.min(MAX_QUANTITY, Math.max(1, Math.floor(q)))
 
-/** Cleans untrusted persisted data: drops unknown products or sizes, bad quantities and duplicates. */
+/**
+ * Cleans untrusted persisted data. It checks structure only (types, quantity range, duplicates);
+ * whether a product still exists is decided later, by the product service.
+ */
 export function sanitizeItems(raw: unknown): CartItem[] {
   if (!Array.isArray(raw)) return []
   const seen = new Set<string>()
   const clean: CartItem[] = []
   for (const entry of raw) {
     const { productId, ml, quantity } = (entry ?? {}) as Partial<CartItem>
-    if (typeof productId !== 'string' || typeof ml !== 'number' || typeof quantity !== 'number')
-      continue
+    if (typeof productId !== 'string' || !productId) continue
+    if (typeof ml !== 'number' || !Number.isFinite(ml) || ml <= 0) continue
+    if (typeof quantity !== 'number' || !Number.isFinite(quantity)) continue
     const key = `${productId}:${ml}`
-    if (seen.has(key) || buildLines([{ productId, ml, quantity: 1 }]).length === 0) continue
-    if (!Number.isFinite(quantity)) continue
+    if (seen.has(key)) continue
     seen.add(key)
     clean.push({ productId, ml, quantity: clampQuantity(quantity) })
   }

@@ -1,12 +1,6 @@
-import { brands } from '@/data/brands'
-import { products } from '@/data/products'
 import { startingPrice, type CatalogFilters } from '@/lib/catalog'
 import { formatPrice } from '@/lib/format'
-import type { Gender } from '@/types'
-
-const prices = products.map(startingPrice)
-const MIN_PRICE = Math.floor(Math.min(...prices) / 10) * 10
-const MAX_PRICE = Math.ceil(Math.max(...prices) / 10) * 10
+import type { Brand, Gender, Product } from '@/types'
 
 const genderOptions: { value: Gender | null; label: string }[] = [
   { value: null, label: 'All' },
@@ -19,11 +13,18 @@ const choice = 'flex cursor-pointer items-center gap-3 py-1.5 text-sm'
 const control = 'size-5 shrink-0 accent-gold-700'
 
 interface FilterPanelProps {
+  /** The whole catalogue (unfiltered), used for brand counts and the price range. */
+  products: Product[]
+  brands: Brand[]
   filters: CatalogFilters
   onChange: (patch: Partial<CatalogFilters>) => void
 }
 
-export function FilterPanel({ filters, onChange }: FilterPanelProps) {
+export function FilterPanel({ products, brands, filters, onChange }: FilterPanelProps) {
+  const prices = products.map(startingPrice)
+  const MIN_PRICE = prices.length ? Math.floor(Math.min(...prices) / 10) * 10 : 0
+  const MAX_PRICE = prices.length ? Math.ceil(Math.max(...prices) / 10) * 10 : 100
+
   const toggleBrand = (id: string) =>
     onChange({
       brands: filters.brands.includes(id)

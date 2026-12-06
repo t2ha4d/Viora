@@ -3,12 +3,13 @@ import { ShoppingBag, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
+import { ErrorMessage } from '@/components/ui/ErrorMessage'
 import { QuantityStepper } from '@/components/ui/QuantityStepper'
-import { brandsById } from '@/data/brands'
+import { Skeleton } from '@/components/ui/Skeleton'
+import { useProductsByIds } from '@/hooks/useCatalog'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { buildLines, FREE_SHIPPING_THRESHOLD, summarize } from '@/lib/cart'
 import { formatPrice } from '@/lib/format'
-import { getProductImage } from '@/lib/productImage'
 import { useCartStore } from '@/store/cartStore'
 
 export default function CartPage() {
@@ -17,10 +18,13 @@ export default function CartPage() {
   const { setQuantity, removeItem, clear } = useCartStore.getState()
   const [notice, setNotice] = useState(false)
 
-  const lines = useMemo(() => buildLines(items), [items])
+  const ids = useMemo(() => [...new Set(items.map((i) => i.productId))], [items])
+  const { data: products, isPending, isError, refetch } = useProductsByIds(ids)
+
+  const lines = useMemo(() => buildLines(items, products ?? []), [items, products])
   const { subtotal, shipping, total } = summarize(lines)
 
-  if (lines.length === 0) {
+  if (items.length === 0) {
     return (
       <Container className="py-24 text-center">
         <ShoppingBag size={48} aria-hidden="true" className="mx-auto text-gold-700" />
@@ -35,7 +39,29 @@ export default function CartPage() {
     )
   }
 
+  if (isError) {
+    return (
+      <Container className="py-12">
+        <h1 className="mb-8 text-4xl sm:text-5xl">Your cart</h1>
+        <ErrorMessage onRetry={() => void refetch()} />
+      </Container>
+    )
+  }
+
+  if (isPending) {
+    return (
+      <Container className="py-12" role="status" aria-label="Loading your cart">
+        <h1 className="mb-8 text-4xl sm:text-5xl">Your cart</h1>
+        <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
+          <Skeleton className="h-64 rounded-2xl" />
+          <Skeleton className="h-64 rounded-2xl" />
+        </div>
+      </Container>
+    )
+  }
+
   const remaining = FREE_SHIPPING_THRESHOLD - subtotal
+  const canCheckout = subtotal > 0
 
   return (
     <Container className="py-12">
@@ -45,57 +71,64 @@ export default function CartPage() {
         <ul className="divide-y divide-gold-300/70 rounded-2xl border border-gold-300/70 bg-white">
           {lines.map(({ item, product, size, lineTotal }) => (
             <li key={`${item.productId}-${item.ml}`} className="flex gap-4 p-4 sm:gap-6 sm:p-6">
-              <Link
-                to={`/product/${product.slug}`}
-                className="size-24 shrink-0 overflow-hidden rounded-xl border border-gold-300/50 bg-white sm:size-32"
-                aria-hidden="true"
-                tabIndex={-1}
-              >
-                <img
-                  src={getProductImage(product.slug)}
-                  alt=""
-                  width={500}
-                  height={500}
-                  loading="lazy"
-                  className="size-full object-contain p-2"
-                />
-              </Link>
-              <div className="flex min-w-0 flex-1 flex-col gap-3">
-                <div className="flex justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-widest text-gold-800">
-                      {brandsById[product.brandId].name}
-                    </p>
-                    <h2 className="font-sans text-lg font-semibold leading-snug">
-                      <Link to={`/product/${product.slug}`} className="hover:underline">
-                        {product.name}
-                      </Link>
-                    </h2>
-                    <p className="text-sm text-neutral-700">
-                      {product.concentration} · {item.ml} ml · {formatPrice(size.price)} each
-                    </p>
-                  </div>
-                  <p className="font-semibold">{formatPrice(lineTotal)}</p>
-                </div>
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
-                  <QuantityStepper
-                    value={item.quantity}
-                    label={`${product.name}, ${item.ml} ml`}
-                    onChange={(q) => setQuantity(item.productId, item.ml, q)}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeItem(item.productId, item.ml)}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-neutral-700 hover:text-red-700"
+              {product && size ? (
+                <>
+                  <Link
+                    to={`/product/${product.slug}`}
+                    className="size-24 shrink-0 overflow-hidden rounded-xl border border-gold-300/50 bg-white sm:size-32"
+                    aria-hidden="true"
+                    tabIndex={-1}
                   >
-                    <Trash2 size={16} aria-hidden="true" />
-                    Remove
-                    <span className="sr-only">
-                      {product.name}, {item.ml} ml
-                    </span>
-                  </button>
+                    <img
+                      src={product.image}
+                      alt=""
+                      width={500}
+                      height={500}
+                      loading="lazy"
+                      className="size-full object-contain p-2"
+                    />
+                  </Link>
+                  <div className="flex min-w-0 flex-1 flex-col gap-3">
+                    <div className="flex justify-between gap-4">
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-widest text-gold-800">
+                          {product.brand.name}
+                        </p>
+                        <h2 className="font-sans text-lg font-semibold leading-snug">
+                          <Link to={`/product/${product.slug}`} className="hover:underline">
+                            {product.name}
+                          </Link>
+                        </h2>
+                        <p className="text-sm text-neutral-700">
+                          {product.concentration} · {item.ml} ml · {formatPrice(size.price)} each
+                        </p>
+                      </div>
+                      <p className="font-semibold">{formatPrice(lineTotal)}</p>
+                    </div>
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
+                      <QuantityStepper
+                        value={item.quantity}
+                        label={`${product.name}, ${item.ml} ml`}
+                        onChange={(q) => setQuantity(item.productId, item.ml, q)}
+                      />
+                      <RemoveButton
+                        label={`${product.name}, ${item.ml} ml`}
+                        onClick={() => removeItem(item.productId, item.ml)}
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="flex flex-1 flex-wrap items-center justify-between gap-3">
+                  <p className="text-neutral-700">
+                    This item is no longer available and is not included in your total.
+                  </p>
+                  <RemoveButton
+                    label="unavailable item"
+                    onClick={() => removeItem(item.productId, item.ml)}
+                  />
                 </div>
-              </div>
+              )}
             </li>
           ))}
         </ul>
@@ -121,12 +154,17 @@ export default function CartPage() {
               <dd>{formatPrice(total)}</dd>
             </div>
           </dl>
-          {remaining > 0 && (
+          {canCheckout && remaining > 0 && (
             <p className="mt-4 rounded-lg bg-gold-100 p-3 text-sm text-gold-900">
               Add {formatPrice(remaining)} more for free shipping.
             </p>
           )}
-          <Button size="lg" className="mt-6 w-full" onClick={() => setNotice(true)}>
+          <Button
+            size="lg"
+            className="mt-6 w-full"
+            disabled={!canCheckout}
+            onClick={() => setNotice(true)}
+          >
             Checkout
           </Button>
           <p role="status" className="mt-3 text-sm text-neutral-700">
@@ -142,5 +180,19 @@ export default function CartPage() {
         </aside>
       </div>
     </Container>
+  )
+}
+
+function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-neutral-700 hover:text-red-700"
+    >
+      <Trash2 size={16} aria-hidden="true" />
+      Remove
+      <span className="sr-only"> {label}</span>
+    </button>
   )
 }

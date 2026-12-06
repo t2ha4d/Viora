@@ -1,19 +1,16 @@
 import { Link } from 'react-router-dom'
 import { Rating } from '@/components/ui/Rating'
-import { brandsById } from '@/data/brands'
 import { formatPrice } from '@/lib/format'
-import { getProductImage } from '@/lib/productImage'
 import type { Product } from '@/types'
 
 export function ProductCard({ product }: { product: Product }) {
-  const brand = brandsById[product.brandId]
   const fromPrice = Math.min(...product.sizes.map((s) => s.price))
 
   return (
     <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-gold-300/70 bg-white transition-shadow duration-300 hover:shadow-xl hover:shadow-gold-500/20 focus-within:shadow-xl focus-within:shadow-gold-500/20">
       <div className="relative aspect-square overflow-hidden bg-white p-6">
         <img
-          src={getProductImage(product.slug)}
+          src={product.image}
           alt=""
           width={500}
           height={500}
@@ -28,7 +25,7 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
       <div className="flex flex-1 flex-col gap-1 border-t border-gold-300/50 p-4">
         <p className="text-xs font-semibold uppercase tracking-widest text-gold-800">
-          {brand.name}
+          {product.brand.name}
         </p>
         <h3 className="font-sans text-base font-semibold leading-snug">
           <Link

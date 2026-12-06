@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 
 // Node strips the types from these data files, so the sitemap always matches the catalogue.
-const { products } = await import(pathToFileURL(resolve('src/data/products.ts')).href)
+const { catalog: products } = await import(pathToFileURL(resolve('src/data/products.ts')).href)
 const { brands } = await import(pathToFileURL(resolve('src/data/brands.ts')).href)
 
 const site = (process.env.VITE_SITE_URL || 'https://viora.example.com').replace(/\/$/, '')

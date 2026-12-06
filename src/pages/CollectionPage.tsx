@@ -6,22 +6,36 @@ import { FilterPanel } from '@/components/collection/FilterPanel'
 import { ProductCard } from '@/components/product/ProductCard'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
-import { products } from '@/data/products'
+import { ErrorMessage } from '@/components/ui/ErrorMessage'
+import { ProductGridSkeleton } from '@/components/ui/Skeleton'
+import { useBrands, useProducts } from '@/hooks/useCatalog'
 import { useCatalogFilters } from '@/hooks/useCatalogFilters'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import { applyFilters, countActiveFilters, SORT_OPTIONS, type SortKey } from '@/lib/catalog'
-import { brandsById } from '@/data/brands'
+import { countActiveFilters, SORT_OPTIONS, type SortKey } from '@/lib/catalog'
 
 export default function CollectionPage() {
-  const { filters, update, reset } = useCatalogFilters()
+  const { filters: urlFilters, update, reset } = useCatalogFilters()
   const [filtersOpen, setFiltersOpen] = useState(false)
   const searchRef = useRef<HTMLInputElement>(null)
   const { hash } = useLocation()
 
-  const results = applyFilters(products, filters)
+  const { data: brands = [] } = useBrands()
+  // Ignore brand ids that don't exist (e.g. from an old link) once the brand list is known.
+  const filters = {
+    ...urlFilters,
+    brands: brands.length
+      ? urlFilters.brands.filter((id) => brands.some((b) => b.id === id))
+      : urlFilters.brands,
+  }
+  const { data: catalog = [] } = useProducts()
+  const results = useProducts(filters)
+  const items = results.data ?? []
   const activeCount = countActiveFilters(filters)
 
-  const onlyBrand = filters.brands.length === 1 ? brandsById[filters.brands[0]].name : null
+  const onlyBrand =
+    filters.brands.length === 1
+      ? (brands.find((b) => b.id === filters.brands[0])?.name ?? null)
+      : null
   usePageMeta({
     title: onlyBrand ? `${onlyBrand} perfumes` : 'Collection',
     description: onlyBrand
@@ -68,7 +82,7 @@ export default function CollectionPage() {
             id="filter-panel"
             className={`${filtersOpen ? 'block' : 'hidden'} mb-8 rounded-2xl border border-gold-300/70 bg-white p-6 lg:mb-0 lg:block`}
           >
-            <FilterPanel filters={filters} onChange={update} />
+            <FilterPanel products={catalog} brands={brands} filters={filters} onChange={update} />
           </div>
         </aside>
 
@@ -113,16 +127,28 @@ export default function CollectionPage() {
           </div>
 
           <div className="mt-5 space-y-3">
-            <ActiveFilters filters={filters} onChange={update} onReset={reset} />
+            <ActiveFilters brands={brands} filters={filters} onChange={update} onReset={reset} />
             <p role="status" className="text-sm text-neutral-700">
-              {results.length === 1 ? '1 perfume' : `${results.length} perfumes`}
+              {results.isPending
+                ? 'Loading perfumes…'
+                : items.length === 1
+                  ? '1 perfume'
+                  : `${items.length} perfumes`}
             </p>
           </div>
 
           <h2 className="sr-only">Results</h2>
-          {results.length > 0 ? (
+          {results.isError ? (
+            <div className="mt-6">
+              <ErrorMessage onRetry={() => void results.refetch()} />
+            </div>
+          ) : results.isPending ? (
+            <div className="mt-6">
+              <ProductGridSkeleton />
+            </div>
+          ) : items.length > 0 ? (
             <ul className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
-              {results.map((p) => (
+              {items.map((p) => (
                 <li key={p.id} className="flex">
                   <ProductCard product={p} />
                 </li>

@@ -26,12 +26,16 @@ export interface FragranceNotes {
   base: string[]
 }
 
+/** A product as the app consumes it: brand and image URL are resolved by the service layer. */
 export interface Product {
   id: string
   /** URL-safe identifier used in /product/:slug and as the image file name. */
   slug: string
   name: string
   brandId: string
+  brand: Brand
+  /** Image URL (a bundled asset today, a CDN URL once there is an API). */
+  image: string
   gender: Gender
   concentration: Concentration
   family: ScentFamily

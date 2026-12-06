@@ -1,12 +1,24 @@
+import { useEffect } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ProductCard } from '@/components/product/ProductCard'
 import { Container } from '@/components/ui/Container'
-import { brands } from '@/data/brands'
-import { products } from '@/data/products'
+import { ErrorMessage } from '@/components/ui/ErrorMessage'
+import { ProductCardSkeleton } from '@/components/ui/Skeleton'
+import { useBrands, useProducts } from '@/hooks/useCatalog'
 import { usePageMeta } from '@/hooks/usePageMeta'
 
 export default function BrandsPage() {
+  const { data: brands = [], isError: brandsError, refetch: refetchBrands } = useBrands()
+  const { data: products, isPending, isError, refetch } = useProducts()
+  const { hash } = useLocation()
+  const loaded = brands.length > 0
+
+  // Sections only exist once the brands have loaded, so jump to a #brand anchor after that.
+  useEffect(() => {
+    if (loaded && hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+  }, [loaded, hash])
+
   usePageMeta({
     title: 'Brands',
     description:
@@ -39,8 +51,18 @@ export default function BrandsPage() {
       </section>
 
       <Container className="divide-y divide-gold-300/70">
+        {(isError || brandsError) && (
+          <div className="py-14">
+            <ErrorMessage
+              onRetry={() => {
+                void refetch()
+                void refetchBrands()
+              }}
+            />
+          </div>
+        )}
         {brands.map((b) => {
-          const items = products.filter((p) => p.brandId === b.id)
+          const items = (products ?? []).filter((p) => p.brandId === b.id)
           return (
             <section
               key={b.id}
@@ -67,11 +89,17 @@ export default function BrandsPage() {
                 </Link>
               </div>
               <ul className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-                {items.map((p) => (
-                  <li key={p.id} className="flex">
-                    <ProductCard product={p} />
-                  </li>
-                ))}
+                {isPending
+                  ? Array.from({ length: 3 }, (_, i) => (
+                      <li key={i} className="flex">
+                        <ProductCardSkeleton />
+                      </li>
+                    ))
+                  : items.map((p) => (
+                      <li key={p.id} className="flex">
+                        <ProductCard product={p} />
+                      </li>
+                    ))}
               </ul>
             </section>
           )

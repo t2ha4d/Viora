@@ -9,9 +9,8 @@ import { Input } from '@/components/ui/Input'
 import { PasswordInput } from '@/components/ui/PasswordInput'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { signupSchema, type SignupValues } from '@/lib/validation'
+import { ApiError, authService } from '@/services'
 import { useAuthStore } from '@/store/authStore'
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export default function SignupPage() {
   usePageMeta({ title: 'Sign up', noindex: true })
@@ -21,6 +20,7 @@ export default function SignupPage() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<SignupValues>({
     resolver: zodResolver(signupSchema),
@@ -31,9 +31,15 @@ export default function SignupPage() {
   if (user) return <Navigate to="/" replace />
 
   const onSubmit = async (values: SignupValues) => {
-    await wait(600) // stands in for a network request
-    signIn({ name: values.name.trim(), email: values.email })
-    navigate('/', { replace: true })
+    try {
+      signIn(await authService.signup(values))
+      navigate('/', { replace: true })
+    } catch (error) {
+      setError('root', {
+        message:
+          error instanceof ApiError ? error.message : 'Something went wrong. Please try again.',
+      })
+    }
   }
 
   return (
@@ -86,6 +92,11 @@ export default function SignupPage() {
           error={errors.demoAck?.message}
           {...register('demoAck')}
         />
+        {errors.root && (
+          <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
+            {errors.root.message}
+          </p>
+        )}
         <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
           {isSubmitting ? 'Creating account…' : 'Create account'}
         </Button>

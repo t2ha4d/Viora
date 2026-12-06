@@ -2,12 +2,14 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ProductCard } from '@/components/product/ProductCard'
 import { Container } from '@/components/ui/Container'
+import { ErrorMessage } from '@/components/ui/ErrorMessage'
 import { SectionHeading } from '@/components/ui/SectionHeading'
-import { products } from '@/data/products'
-
-const arrivals = products.filter((p) => p.isNew).slice(0, 4)
+import { ProductCardSkeleton } from '@/components/ui/Skeleton'
+import { useNewArrivals } from '@/hooks/useCatalog'
 
 export function NewArrivals() {
+  const { data, isPending, isError, refetch } = useNewArrivals(4)
+
   return (
     <section aria-labelledby="new-title" className="pb-20 sm:pb-28">
       <Container>
@@ -16,13 +18,23 @@ export function NewArrivals() {
           title="New arrivals"
           subtitle="The latest scents to join the collection."
         />
-        <ul className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-          {arrivals.map((p) => (
-            <li key={p.id} className="flex">
-              <ProductCard product={p} />
-            </li>
-          ))}
-        </ul>
+        {isError ? (
+          <ErrorMessage onRetry={() => void refetch()} />
+        ) : (
+          <ul className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4" aria-busy={isPending}>
+            {isPending
+              ? Array.from({ length: 4 }, (_, i) => (
+                  <li key={i} className="flex">
+                    <ProductCardSkeleton />
+                  </li>
+                ))
+              : data.map((p) => (
+                  <li key={p.id} className="flex">
+                    <ProductCard product={p} />
+                  </li>
+                ))}
+          </ul>
+        )}
         <div className="mt-10 text-center">
           <Link
             to="/collection?sort=newest"

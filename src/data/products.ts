@@ -1,13 +1,14 @@
 import type { Product } from '@/types'
 import type { BrandId } from './brands'
 
-type CatalogProduct = Omit<Product, 'brandId'> & { brandId: BrandId }
+/** Raw catalogue record; the service layer adds the resolved brand and image. */
+type CatalogProduct = Omit<Product, 'brandId' | 'brand' | 'image'> & { brandId: BrandId }
 
 /**
  * Demo catalogue. Prices, ratings and descriptions are illustrative, and the
  * product images belong to their respective brands (non-commercial demo).
  */
-export const products: CatalogProduct[] = [
+export const catalog: CatalogProduct[] = [
   {
     id: 'p01',
     slug: 'givenchy-linterdit-rouge-edp',

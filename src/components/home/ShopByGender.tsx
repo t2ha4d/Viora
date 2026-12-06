@@ -1,14 +1,15 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Container } from '@/components/ui/Container'
-import { getProductImage } from '@/lib/productImage'
+import sauvageElixir from '@/assets/products/dior-sauvage-elixir.png'
+import libreIntense from '@/assets/products/ysl-libre-intense-edp.png'
 
 const tiles = [
   {
     to: '/collection?gender=women',
     title: 'For her',
     text: 'Florals, vanilla and radiant evening scents.',
-    image: getProductImage('ysl-libre-intense-edp'),
+    image: libreIntense,
     className: 'bg-gold-100 text-night-900',
     disc: 'bg-white',
   },
@@ -16,7 +17,7 @@ const tiles = [
     to: '/collection?gender=men',
     title: 'For him',
     text: 'Woods, spice and aromatic freshness.',
-    image: getProductImage('dior-sauvage-elixir'),
+    image: sauvageElixir,
     className: 'on-dark bg-night-900 text-white',
     disc: 'bg-gold-300',
   },

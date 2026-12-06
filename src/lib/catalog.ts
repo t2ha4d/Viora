@@ -1,4 +1,3 @@
-import { brandsById } from '@/data/brands'
 import type { Gender, Product } from '@/types'
 
 export const SORT_OPTIONS = [
@@ -41,7 +40,8 @@ export function parseFilters(params: URLSearchParams): CatalogFilters {
   const max = Number(params.get('max'))
   return {
     q: params.get('q') ?? '',
-    brands: (params.get('brand') ?? '').split(',').filter((id) => id in brandsById),
+    // Unknown ids are kept: they match nothing, and the UI shows its empty state.
+    brands: (params.get('brand') ?? '').split(',').filter(Boolean),
     gender: gender && GENDERS.includes(gender) ? gender : null,
     maxPrice: Number.isFinite(max) && max > 0 ? max : null,
     sort: SORT_OPTIONS.some((o) => o.value === sort) ? (sort as SortKey) : 'featured',
@@ -61,7 +61,7 @@ export function toSearchParams(f: CatalogFilters): URLSearchParams {
 
 function searchText(p: Product): string {
   return [
-    brandsById[p.brandId]?.name,
+    p.brand.name,
     p.name,
     p.concentration,
     p.family,
@@ -111,9 +111,6 @@ export function sortProducts(products: Product[], sort: SortKey): Product[] {
 export function countActiveFilters(f: CatalogFilters): number {
   return f.brands.length + (f.gender ? 1 : 0) + (f.maxPrice !== null ? 1 : 0) + (f.q.trim() ? 1 : 0)
 }
-
-export const findProduct = (products: Product[], slug: string) =>
-  products.find((p) => p.slug === slug)
 
 /** Same-brand products first, then same-gender ones, never the product itself. */
 export function relatedProducts(products: Product[], product: Product, limit = 4): Product[] {

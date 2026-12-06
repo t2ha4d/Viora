@@ -9,14 +9,13 @@ import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { QuantityStepper } from '@/components/ui/QuantityStepper'
 import { Rating } from '@/components/ui/Rating'
-import { brandsById } from '@/data/brands'
-import { products } from '@/data/products'
+import { ErrorMessage } from '@/components/ui/ErrorMessage'
+import { Skeleton } from '@/components/ui/Skeleton'
+import { useProduct, useRelatedProducts } from '@/hooks/useCatalog'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { absoluteUrl } from '@/lib/site'
-import { findProduct, relatedProducts } from '@/lib/catalog'
 import { formatPrice } from '@/lib/format'
-import { getProductImage } from '@/lib/productImage'
 import { useCartStore } from '@/store/cartStore'
 import type { Product } from '@/types'
 import NotFoundPage from './NotFoundPage'
@@ -24,15 +23,15 @@ import NotFoundPage from './NotFoundPage'
 const genderLabel = { men: 'For him', women: 'For her', unisex: 'Unisex' } as const
 
 function ProductDetail({ product }: { product: Product }) {
-  const brand = brandsById[product.brandId]
+  const brand = product.brand
   const [ml, setMl] = useState(product.sizes[0].ml)
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
   const addItem = useCartStore((state) => state.addItem)
   const size = product.sizes.find((s) => s.ml === ml) ?? product.sizes[0]
-  const related = relatedProducts(products, product)
+  const { data: related = [] } = useRelatedProducts(product)
 
-  const image = getProductImage(product.slug)
+  const image = product.image
   const prices = product.sizes.map((s) => s.price)
 
   usePageMeta({
@@ -204,10 +203,43 @@ function ProductDetail({ product }: { product: Product }) {
   )
 }
 
+function ProductPageSkeleton() {
+  return (
+    <Container
+      className="grid gap-10 py-12 lg:grid-cols-2 lg:gap-16"
+      role="status"
+      aria-label="Loading product"
+    >
+      <Skeleton className="aspect-square rounded-3xl" />
+      <div className="space-y-4">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-12 w-3/4" />
+        <Skeleton className="h-5 w-1/2" />
+        <Skeleton className="h-9 w-32" />
+        <Skeleton className="h-24 w-full" />
+        <div className="flex gap-3 pt-4">
+          <Skeleton className="h-16 w-24 rounded-xl" />
+          <Skeleton className="h-16 w-24 rounded-xl" />
+        </div>
+      </div>
+    </Container>
+  )
+}
+
 export default function ProductPage() {
   const { slug = '' } = useParams()
-  const product = findProduct(products, slug)
+  const { data: product, isPending, isError, refetch } = useProduct(slug)
+
+  if (isPending) return <ProductPageSkeleton />
+  if (isError) {
+    return (
+      <Container className="py-16">
+        <ErrorMessage onRetry={() => void refetch()} />
+      </Container>
+    )
+  }
+  if (!product) return <NotFoundPage />
 
   // Keyed by slug so the selected size resets when navigating between products.
-  return product ? <ProductDetail key={product.slug} product={product} /> : <NotFoundPage />
+  return <ProductDetail key={product.slug} product={product} />
 }

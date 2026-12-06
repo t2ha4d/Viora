@@ -9,9 +9,8 @@ import { Input } from '@/components/ui/Input'
 import { PasswordInput } from '@/components/ui/PasswordInput'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { loginSchema, type LoginValues } from '@/lib/validation'
+import { ApiError, authService } from '@/services'
 import { useAuthStore } from '@/store/authStore'
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export default function LoginPage() {
   usePageMeta({ title: 'Log in', noindex: true })
@@ -23,6 +22,7 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -33,10 +33,15 @@ export default function LoginPage() {
   if (user) return <Navigate to={redirectTo} replace />
 
   const onSubmit = async (values: LoginValues) => {
-    await wait(600) // stands in for a network request
-    // Demo only: there is no account database, so the display name comes from the email.
-    signIn({ name: values.email.split('@')[0], email: values.email })
-    navigate(redirectTo, { replace: true })
+    try {
+      signIn(await authService.login(values))
+      navigate(redirectTo, { replace: true })
+    } catch (error) {
+      setError('root', {
+        message:
+          error instanceof ApiError ? error.message : 'Something went wrong. Please try again.',
+      })
+    }
   }
 
   return (
@@ -69,6 +74,11 @@ export default function LoginPage() {
           error={errors.password?.message}
           {...register('password')}
         />
+        {errors.root && (
+          <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
+            {errors.root.message}
+          </p>
+        )}
         <Checkbox label="Keep me logged in on this device" {...register('remember')} />
         <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
           {isSubmitting ? 'Logging in…' : 'Log in'}

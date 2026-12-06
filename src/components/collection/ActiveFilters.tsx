@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
-import { brandsById } from '@/data/brands'
 import { formatPrice } from '@/lib/format'
 import type { CatalogFilters } from '@/lib/catalog'
+import type { Brand } from '@/types'
 
 interface Chip {
   key: string
@@ -10,10 +10,12 @@ interface Chip {
 }
 
 export function ActiveFilters({
+  brands,
   filters,
   onChange,
   onReset,
 }: {
+  brands: Brand[]
   filters: CatalogFilters
   onChange: (patch: Partial<CatalogFilters>) => void
   onReset: () => void
@@ -32,7 +34,7 @@ export function ActiveFilters({
       : []),
     ...filters.brands.map((id) => ({
       key: `brand-${id}`,
-      label: brandsById[id].name,
+      label: brands.find((b) => b.id === id)?.name ?? id,
       patch: { brands: filters.brands.filter((b) => b !== id) },
     })),
     ...(filters.maxPrice !== null
