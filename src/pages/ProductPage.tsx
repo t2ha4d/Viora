@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { ShoppingBag } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { FragranceNotes } from '@/components/product/FragranceNotes'
 import { ProductCard } from '@/components/product/ProductCard'
 import { SizeSelector } from '@/components/product/SizeSelector'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
+import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
+import { QuantityStepper } from '@/components/ui/QuantityStepper'
 import { Rating } from '@/components/ui/Rating'
 import { brandsById } from '@/data/brands'
 import { products } from '@/data/products'
@@ -12,6 +15,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { findProduct, relatedProducts } from '@/lib/catalog'
 import { formatPrice } from '@/lib/format'
 import { getProductImage } from '@/lib/productImage'
+import { useCartStore } from '@/store/cartStore'
 import type { Product } from '@/types'
 import NotFoundPage from './NotFoundPage'
 
@@ -20,6 +24,9 @@ const genderLabel = { men: 'For him', women: 'For her', unisex: 'Unisex' } as co
 function ProductDetail({ product }: { product: Product }) {
   const brand = brandsById[product.brandId]
   const [ml, setMl] = useState(product.sizes[0].ml)
+  const [quantity, setQuantity] = useState(1)
+  const [added, setAdded] = useState(false)
+  const addItem = useCartStore((state) => state.addItem)
   const size = product.sizes.find((s) => s.ml === ml) ?? product.sizes[0]
   const related = relatedProducts(products, product)
 
@@ -74,8 +81,47 @@ function ProductDetail({ product }: { product: Product }) {
           <p className="mt-6 leading-relaxed text-neutral-800">{product.description}</p>
 
           <div className="mt-8">
-            <SizeSelector sizes={product.sizes} value={ml} onChange={setMl} />
+            <SizeSelector
+              sizes={product.sizes}
+              value={ml}
+              onChange={(v) => {
+                setMl(v)
+                setAdded(false)
+              }}
+            />
           </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <QuantityStepper
+              value={quantity}
+              label={product.name}
+              onChange={(v) => {
+                setQuantity(v)
+                setAdded(false)
+              }}
+            />
+            <Button
+              size="lg"
+              className="flex-1 sm:flex-none sm:min-w-64"
+              onClick={() => {
+                addItem(product.id, ml, quantity)
+                setAdded(true)
+              }}
+            >
+              <ShoppingBag size={18} aria-hidden="true" />
+              Add to cart · {formatPrice(size.price * quantity)}
+            </Button>
+          </div>
+          <p role="status" className="mt-3 min-h-6 text-sm font-medium text-gold-800">
+            {added && (
+              <>
+                Added to your cart.{' '}
+                <Link to="/cart" className="underline underline-offset-4">
+                  View cart
+                </Link>
+              </>
+            )}
+          </p>
 
           <section aria-labelledby="notes-title" className="mt-10">
             <h2 id="notes-title" className="mb-4 text-2xl">

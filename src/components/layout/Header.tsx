@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { Menu, Search, ShoppingBag, User, X } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
 import { Logo } from '@/components/ui/Logo'
+import { useCartCount } from '@/store/cartStore'
 import { cn } from '@/lib/cn'
 
 const links = [
@@ -34,6 +35,7 @@ export function Header() {
   const toggleRef = useRef<HTMLButtonElement>(null)
   const { pathname, search } = useLocation()
   const query = new URLSearchParams(search)
+  const cartCount = useCartCount()
   const open = openPath === pathname
 
   useEffect(() => {
@@ -85,8 +87,24 @@ export function Header() {
           <Link to="/collection#search" className={iconLink} aria-label="Search perfumes">
             <Search size={20} aria-hidden="true" />
           </Link>
-          <Link to="/cart" className={iconLink} aria-label="Shopping cart">
+          <Link
+            to="/cart"
+            className={cn(iconLink, 'relative')}
+            aria-label={
+              cartCount
+                ? `Shopping cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`
+                : 'Shopping cart'
+            }
+          >
             <ShoppingBag size={20} aria-hidden="true" />
+            {cartCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-gold-500 px-1 text-xs font-bold leading-5 text-night-900"
+              >
+                {cartCount}
+              </span>
+            )}
           </Link>
           <Link to="/login" className={iconLink} aria-label="Log in">
             <User size={20} aria-hidden="true" />
