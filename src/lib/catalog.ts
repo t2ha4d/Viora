@@ -111,3 +111,16 @@ export function sortProducts(products: Product[], sort: SortKey): Product[] {
 export function countActiveFilters(f: CatalogFilters): number {
   return f.brands.length + (f.gender ? 1 : 0) + (f.maxPrice !== null ? 1 : 0) + (f.q.trim() ? 1 : 0)
 }
+
+export const findProduct = (products: Product[], slug: string) =>
+  products.find((p) => p.slug === slug)
+
+/** Same-brand products first, then same-gender ones, never the product itself. */
+export function relatedProducts(products: Product[], product: Product, limit = 4): Product[] {
+  const others = products.filter((p) => p.id !== product.id)
+  const sameBrand = others.filter((p) => p.brandId === product.brandId)
+  const sameGender = others.filter(
+    (p) => p.brandId !== product.brandId && p.gender === product.gender,
+  )
+  return [...sameBrand, ...sameGender].slice(0, limit)
+}
