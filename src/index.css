@@ -1,11 +1,52 @@
 @import 'tailwindcss';
+@import '@fontsource/poiret-one/400.css';
+@import '@fontsource/abril-fatface/400.css';
+@import '@fontsource-variable/urbanist';
 
+/* Viora design tokens. Gold + deep navy come from the original brand. */
 @theme {
+  --color-gold-100: #f6edd6;
   --color-gold-300: #e7d19f;
   --color-gold-500: #d7b870;
   --color-gold-700: #907841;
+  --color-gold-800: #7a6232; /* 5.8:1 on white, safe for body-size text */
   --color-gold-900: #554318;
   --color-night-900: #04091e;
+  --color-night-800: #0b1230;
+  --color-ivory: #fbf8f1;
 
-  --font-display: 'Poiret One', system-ui, sans-serif;
+  --font-display: 'Poiret One', 'Urbanist Variable', system-ui, sans-serif;
+  --font-accent: 'Abril Fatface', Georgia, serif;
+  --font-sans: 'Urbanist Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-ivory font-sans text-night-900 antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold-700;
+  }
+  .on-dark :focus-visible {
+    @apply outline-gold-300;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
