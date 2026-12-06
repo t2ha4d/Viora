@@ -6,7 +6,7 @@ const linkClass = 'text-gold-100 transition-colors hover:text-gold-500'
 
 export function Footer() {
   return (
-    <footer className="on-dark bg-night-900 text-gold-100">
+    <footer className="on-dark border-t border-gold-500/20 bg-night-900 text-gold-100">
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <section aria-labelledby="footer-shop">
           <h2 id="footer-shop" className="font-accent text-lg text-gold-500">
