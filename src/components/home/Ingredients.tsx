@@ -65,11 +65,13 @@ function PinnedIngredients({ ingredients }: { ingredients: Ingredient[] }) {
         {ingredients.map((ingredient, i) => (
           <div
             key={ingredient.id}
+            // The next photo fades in over the last one. Opacity and scale only, which the browser
+            // can animate without repainting a full screen on every frame.
             className={cn(
-              'absolute inset-0 transition-[clip-path] duration-(--motion-slow)',
-              i <= step
-                ? '[clip-path:circle(150%_at_72%_42%)]'
-                : '[clip-path:circle(0%_at_72%_42%)]',
+              'absolute inset-0 transition-[opacity,scale] duration-(--motion-slow)',
+              i <= step ? 'scale-100 opacity-100' : 'scale-105 opacity-0',
+              // Anything buried two layers down is not drawn at all.
+              i < step - 1 && 'invisible',
             )}
           >
             <IngredientArt
