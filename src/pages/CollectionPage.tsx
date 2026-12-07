@@ -38,8 +38,9 @@ export default function CollectionPage() {
     filters.brands.length === 1
       ? (brands.find((b) => b.id === filters.brands[0])?.name ?? null)
       : null
+  const heading = onlyBrand ?? (filters.family ? `${filters.family} scents` : 'The collection')
   usePageMeta({
-    title: onlyBrand ? `${onlyBrand} perfumes` : 'Collection',
+    title: onlyBrand ? `${onlyBrand} perfumes` : filters.family ? heading : 'Collection',
     description: onlyBrand
       ? `Shop ${onlyBrand} perfumes at Viora. Compare sizes, notes and prices.`
       : 'Browse designer fragrances for women and men. Filter by brand, gender and price, or search by name and scent notes.',
@@ -54,7 +55,7 @@ export default function CollectionPage() {
     <>
       <section className="on-dark -mt-(--header-h) bg-night-900 pb-12 pt-[calc(var(--header-h)+2rem)] text-center sm:pb-16">
         <Container>
-          <h1 className="text-5xl text-gold-500 sm:text-6xl">{onlyBrand ?? 'The collection'}</h1>
+          <h1 className="text-5xl text-gold-500 sm:text-6xl">{heading}</h1>
           <p className="mx-auto mt-3 max-w-lg text-gold-100">
             Browse every fragrance, then narrow it down by brand, gender and price.
           </p>

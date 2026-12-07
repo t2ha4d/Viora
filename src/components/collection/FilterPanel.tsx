@@ -1,4 +1,4 @@
-import { startingPrice, type CatalogFilters } from '@/lib/catalog'
+import { SCENT_FAMILIES, startingPrice, type CatalogFilters } from '@/lib/catalog'
 import { formatPrice } from '@/lib/format'
 import type { Brand, Gender, Product } from '@/types'
 
@@ -50,6 +50,28 @@ export function FilterPanel({ products, brands, filters, onChange }: FilterPanel
             {o.label}
           </label>
         ))}
+      </fieldset>
+
+      <fieldset>
+        <legend className={legend}>Scent family</legend>
+        {[null, ...SCENT_FAMILIES].map((family) => {
+          const count = products.filter((p) => p.family === family).length
+          // Families without any perfume are left out.
+          if (family && !count) return null
+          return (
+            <label key={family ?? 'all'} className={choice}>
+              <input
+                type="radio"
+                name="family"
+                className={control}
+                checked={filters.family === family}
+                onChange={() => onChange({ family })}
+              />
+              <span className="flex-1">{family ?? 'All'}</span>
+              {family && <span className="text-neutral-600">{count}</span>}
+            </label>
+          )
+        })}
       </fieldset>
 
       <fieldset>

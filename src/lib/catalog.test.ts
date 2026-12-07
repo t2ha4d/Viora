@@ -40,6 +40,7 @@ describe('parseFilters / toSearchParams', () => {
     expect(f.sort).toBe('featured')
     expect(f.maxPrice).toBeNull()
     expect(parseFilters(new URLSearchParams('max=abc')).maxPrice).toBeNull()
+    expect(parseFilters(new URLSearchParams('family=smoky')).family).toBeNull()
   })
 
   it('round-trips and omits defaults', () => {
@@ -47,6 +48,7 @@ describe('parseFilters / toSearchParams', () => {
       q: 'rose',
       brands: ['dior', 'chanel'],
       gender: 'women' as const,
+      family: 'Floral' as const,
       maxPrice: 120,
       sort: 'price-asc' as const,
     }
@@ -90,6 +92,15 @@ describe('applyFilters', () => {
     ])
     expect(applyFilters(all, { ...DEFAULT_FILTERS, sort: 'newest' })[0].id).toBe('a')
     expect(all).toEqual(copy)
+  })
+})
+
+describe('family filter', () => {
+  it('reads the family case-insensitively and filters by it', () => {
+    const filters = parseFilters(new URLSearchParams('family=floral'))
+    expect(filters.family).toBe('Floral')
+    const rose = makeProduct({ id: 'f', family: 'Floral' })
+    expect(applyFilters([...all, rose], filters)).toEqual([rose])
   })
 })
 

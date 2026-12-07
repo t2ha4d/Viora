@@ -32,6 +32,7 @@ export function ActiveFilters({
           },
         ]
       : []),
+    ...(filters.family ? [{ key: 'family', label: filters.family, patch: { family: null } }] : []),
     ...filters.brands.map((id) => ({
       key: `brand-${id}`,
       label: brands.find((b) => b.id === id)?.name ?? id,
