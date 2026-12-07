@@ -5,6 +5,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo'
 import { useAuthStore } from '@/store/authStore'
 import { useCartCount } from '@/store/cartStore'
+import { useSurfaceTone } from '@/hooks/useSurfaceTone'
 import { cn } from '@/lib/cn'
 import { authService } from '@/services'
 
@@ -30,16 +31,17 @@ const links = [
 
 // Items of the phone menu share the shape of the drop-down list's options.
 const menuItem =
-  'flex min-h-11 items-center justify-between gap-3 rounded-2xl px-4 text-sm font-medium tracking-wide transition-colors hover:bg-white/10 lg:min-h-0 lg:rounded-full lg:py-2'
+  'flex min-h-11 items-center justify-between gap-3 rounded-2xl px-4 text-sm font-medium tracking-wide transition-colors hover:bg-white/10 group-data-[tone=light]/bar:hover:bg-night-900/10 lg:min-h-0 lg:rounded-full lg:py-2'
 
 const iconLink =
-  'grid size-11 place-items-center rounded-full text-gold-500 transition-colors hover:bg-white/10'
+  'grid size-11 place-items-center rounded-full text-gold-500 transition-colors hover:bg-white/10 group-data-[tone=light]/bar:text-night-900 group-data-[tone=light]/bar:hover:bg-night-900/10'
 
 export function Header() {
   // The menu is open only for the page it was opened on, so navigating closes it.
   const [openPath, setOpenPath] = useState<string | null>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
+  const tone = useSurfaceTone(barRef)
   const { pathname, search } = useLocation()
   const query = new URLSearchParams(search)
   const cartCount = useCartCount()
@@ -68,16 +70,23 @@ export function Header() {
   }, [open])
 
   return (
-    // A floating glass bar. The dark tint stays at 80% or more so gold text keeps its contrast
-    // even when white content scrolls underneath.
-    <header className="on-dark pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5">
+    // A floating glass bar that follows the page: navy over dark sections, white with navy text
+    // over light ones. Both tints are strong enough to keep contrast over whatever scrolls by.
+    <header
+      className={cn(
+        'pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5',
+        tone === 'dark' && 'on-dark',
+      )}
+    >
       {/* The transition name sits here: on a parent it would stop the blur seeing the page. */}
       <div
         ref={barRef}
-        className="pointer-events-auto relative mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-full border border-white/15 bg-night-900/80 pl-5 pr-2 shadow-lg shadow-night-900/20 backdrop-blur-xl sm:h-16 sm:pl-7 sm:pr-3 [view-transition-name:site-header]"
+        data-tone={tone}
+        className="group/bar pointer-events-auto relative mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-full border border-white/15 bg-night-900/80 pl-5 pr-2 shadow-lg shadow-night-900/20 backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-(--motion-base) data-[tone=light]:border-night-900/10 data-[tone=light]:bg-white/80 data-[tone=light]:shadow-night-900/10 sm:h-16 sm:pl-7 sm:pr-3 [view-transition-name:site-header]"
       >
         <Link to="/" aria-label="Viora, home" className="shrink-0">
-          <Logo className="h-10 w-auto sm:h-12" />
+          {/* The gold artwork is deepened on the white glass so its lettering stays readable. */}
+          <Logo className="h-10 w-auto transition-[filter] duration-(--motion-base) group-data-[tone=light]/bar:[filter:brightness(0.42)_saturate(1.4)] sm:h-12" />
         </Link>
 
         <nav
@@ -86,7 +95,7 @@ export function Header() {
           // Invisible rather than removed while closed, so closing can be animated. Invisible
           // links are also out of the tab order and hidden from screen readers.
           className={cn(
-            'absolute inset-x-0 top-full mt-2 origin-top rounded-3xl border border-white/15 bg-night-900 p-1.5 shadow-xl shadow-night-900/30 max-lg:transition-[opacity,translate,scale,visibility] lg:static lg:mt-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none',
+            'absolute inset-x-0 top-full mt-2 origin-top rounded-3xl border border-white/15 bg-night-900 p-1.5 shadow-xl shadow-night-900/30 group-data-[tone=light]/bar:border-night-900/10 group-data-[tone=light]/bar:bg-white max-lg:transition-[opacity,translate,scale,visibility] lg:static lg:mt-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none',
             !open && 'max-lg:invisible max-lg:-translate-y-1 max-lg:scale-95 max-lg:opacity-0',
           )}
         >
@@ -101,13 +110,17 @@ export function Header() {
                     className={cn(
                       menuItem,
                       current
-                        ? 'text-white max-lg:bg-white/10'
-                        : 'text-gold-500 hover:text-gold-300',
+                        ? 'text-white max-lg:bg-white/10 group-data-[tone=light]/bar:font-bold group-data-[tone=light]/bar:text-night-900 group-data-[tone=light]/bar:max-lg:bg-gold-100'
+                        : 'text-gold-500 hover:text-gold-300 group-data-[tone=light]/bar:text-night-800 group-data-[tone=light]/bar:hover:text-night-900',
                     )}
                   >
                     {l.label}
                     {current && (
-                      <Check size={16} aria-hidden="true" className="text-gold-500 lg:hidden" />
+                      <Check
+                        size={16}
+                        aria-hidden="true"
+                        className="text-gold-500 group-data-[tone=light]/bar:text-gold-800 lg:hidden"
+                      />
                     )}
                   </Link>
                 </li>
@@ -115,7 +128,13 @@ export function Header() {
             })}
             {!user && (
               <li className="sm:hidden">
-                <Link to="/signup" className={cn(menuItem, 'text-gold-500')}>
+                <Link
+                  to="/signup"
+                  className={cn(
+                    menuItem,
+                    'text-gold-500 group-data-[tone=light]/bar:text-night-800',
+                  )}
+                >
                   Sign up
                 </Link>
               </li>
@@ -167,7 +186,7 @@ export function Header() {
               </Link>
               <Link
                 to="/login"
-                className="ml-2 hidden rounded-full px-4 py-2 text-sm font-medium text-gold-100 transition-colors hover:bg-white/10 sm:block"
+                className="ml-2 hidden rounded-full px-4 py-2 text-sm font-medium text-gold-100 transition-colors hover:bg-white/10 group-data-[tone=light]/bar:text-night-900 group-data-[tone=light]/bar:hover:bg-night-900/10 sm:block"
               >
                 Log in
               </Link>
