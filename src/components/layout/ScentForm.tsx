@@ -27,7 +27,7 @@ function Field({
   const id = useId()
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm text-gold-100">
+      <label htmlFor={id} className="mb-1 block text-sm text-gold-100">
         {label}
       </label>
       <input
@@ -36,7 +36,7 @@ function Field({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         className={cn(
-          'h-12 w-full rounded-2xl border bg-night-900/40 px-4 text-base text-white transition-colors',
+          'h-11 w-full rounded-2xl border bg-night-900/40 px-4 text-base text-white transition-colors',
           error ? 'border-red-300' : 'border-white/30 hover:border-gold-300',
         )}
         {...props}
@@ -51,7 +51,7 @@ function Field({
 }
 
 const chip =
-  'inline-block cursor-pointer rounded-full border border-white/30 px-4 py-2 text-sm text-gold-100 transition-colors hover:border-gold-300 peer-checked:border-gold-500 peer-checked:bg-gold-500 peer-checked:text-night-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold-300'
+  'inline-block cursor-pointer rounded-full border border-white/30 px-3.5 py-1.5 text-sm text-gold-100 transition-colors hover:border-gold-300 peer-checked:border-gold-500 peer-checked:bg-gold-500 peer-checked:text-night-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold-300'
 
 /** "Find your scent" form. Front end only: validated here, then handed to the service layer. */
 export function ScentForm() {
@@ -87,9 +87,9 @@ export function ScentForm() {
       onChange={() => setSentTo(null)}
       noValidate
       aria-label="Scent preferences"
-      className="space-y-6"
+      className="space-y-3.5"
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Field
           label="Your name"
           autoComplete="name"
@@ -116,7 +116,7 @@ export function ScentForm() {
         ] as const
       ).map((group) => (
         <fieldset key={group.name}>
-          <legend className="mb-3 font-display text-xl text-white">{group.legend}</legend>
+          <legend className="mb-2 font-display text-lg text-white">{group.legend}</legend>
           <div className="flex flex-wrap gap-2">
             {group.options.map((option) => (
               <label key={option.value}>
@@ -143,7 +143,7 @@ export function ScentForm() {
           {errors.root.message}
         </p>
       )}
-      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+      <Button type="submit" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? 'Sending…' : 'Send my preferences'}
       </Button>
       <p role="status" className="text-center text-sm text-gold-100">

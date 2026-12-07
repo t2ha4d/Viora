@@ -52,17 +52,19 @@ export function ScentFinder() {
   }, [])
 
   return (
-    <Container className="grid items-start gap-10 py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
+    <Container className="grid items-center gap-6 py-8 lg:grid-cols-2 lg:gap-16">
       <div>
-        <h2 className="text-[clamp(3rem,7vw,6rem)] leading-none text-white">Find your scent</h2>
-        <p className="mt-5 max-w-sm text-lg text-gold-100">
+        <h2 className="text-[clamp(2.25rem,4.5vw,3.75rem)] leading-tight text-white">
+          Stay in the scent
+        </h2>
+        <p className="mt-3 max-w-sm text-gold-100">
           Tell us what you are drawn to, and which family feels like you.
         </p>
       </div>
       {/* The minimum height holds the card's place while the form loads. */}
       <div
         ref={ref}
-        className="min-h-[34rem] rounded-3xl border border-white/20 bg-white/[0.07] p-6 shadow-2xl shadow-black/40 backdrop-blur-xl sm:min-h-[29rem] sm:p-8"
+        className="min-h-[29rem] rounded-3xl border border-white/20 bg-white/[0.07] p-5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:min-h-[23rem] sm:px-6"
       >
         {near && (
           <Suspense fallback={null}>

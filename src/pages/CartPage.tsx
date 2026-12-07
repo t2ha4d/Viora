@@ -2,17 +2,38 @@ import { useMemo, useState } from 'react'
 import { ShoppingBag, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { AnimatedList } from '@/components/motion/AnimatedList'
+import { ProductCard } from '@/components/product/ProductCard'
 import { ProductImage } from '@/components/product/ProductImage'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { ErrorMessage } from '@/components/ui/ErrorMessage'
 import { QuantityStepper } from '@/components/ui/QuantityStepper'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { useProductsByIds } from '@/hooks/useCatalog'
+import { useProducts, useProductsByIds } from '@/hooks/useCatalog'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { buildLines, FREE_SHIPPING_THRESHOLD, summarize } from '@/lib/cart'
 import { formatPrice } from '@/lib/format'
 import { useCartStore } from '@/store/cartStore'
+
+/** A few well-rated perfumes, so an empty cart is a starting point rather than a dead end. */
+function CartSuggestions() {
+  const { data: products = [] } = useProducts({ sort: 'rating' })
+  if (products.length === 0) return null
+  return (
+    <section aria-labelledby="suggestions-title" className="mt-14">
+      <h2 id="suggestions-title" className="mb-6 text-3xl">
+        You may like
+      </h2>
+      <ul className="mx-auto grid max-w-5xl grid-cols-2 gap-4 text-left sm:gap-6 lg:grid-cols-4">
+        {products.slice(0, 4).map((product) => (
+          <li key={product.id} className="flex">
+            <ProductCard product={product} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
 export default function CartPage() {
   usePageMeta({ title: 'Your cart', noindex: true })
@@ -28,7 +49,7 @@ export default function CartPage() {
 
   if (items.length === 0) {
     return (
-      <Container className="animate-fade-up py-24 text-center">
+      <Container className="animate-fade-up py-14 text-center">
         <ShoppingBag size={48} aria-hidden="true" className="mx-auto text-gold-700" />
         <h1 className="mt-6 text-4xl sm:text-5xl">Your cart is empty</h1>
         <p className="mx-auto mt-3 max-w-md text-neutral-700">
@@ -37,6 +58,7 @@ export default function CartPage() {
         <ButtonLink to="/collection" size="lg" className="mt-8">
           Browse the collection
         </ButtonLink>
+        <CartSuggestions />
       </Container>
     )
   }
