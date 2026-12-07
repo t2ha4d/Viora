@@ -16,7 +16,7 @@ export function arcPose(offset: number): Pose {
   const side = limit(offset, 1.2)
   const far = Math.min(Math.abs(side), 1)
   return {
-    transform: `translate3d(0, ${round(side * side * 28)}px, 0) scale(${round(1.07 - far * 0.19)}) rotate(${round(side * 4.5)}deg)`,
+    transform: `translate3d(0, ${round(side * side * 28)}px, 0) scale(${round(1 - far * 0.17)}) rotate(${round(side * 4.5)}deg)`,
     // Never below 0.75, so the text on a side card stays readable.
     opacity: String(round(1 - far * 0.25)),
   }
@@ -28,13 +28,26 @@ export function swipePose(offset: number): Pose {
   return { transform: `scale(${round(1 - far * 0.1)})`, opacity: '1' }
 }
 
-/** Writes a pose onto each list item's stage (its first child). */
-export function applyPoses(items: HTMLElement[], poseFor: (centre: number, width: number) => Pose) {
-  for (const item of items) {
+/** A card's stage and where it sits in the row, read once rather than on every frame. */
+export interface Slot {
+  stage: HTMLElement
+  centre: number
+  width: number
+}
+
+export function measureSlots(track: HTMLElement): Slot[] {
+  return (Array.from(track.children) as HTMLElement[]).flatMap((item) => {
     const stage = item.firstElementChild as HTMLElement | null
-    if (!stage) continue
-    const pose = poseFor(item.offsetLeft + item.offsetWidth / 2, item.offsetWidth)
-    stage.style.transform = pose.transform
-    stage.style.opacity = pose.opacity
+    const width = item.offsetWidth
+    return stage ? [{ stage, width, centre: item.offsetLeft + width / 2 }] : []
+  })
+}
+
+/** Writes a pose onto each stage. Reads nothing from the page. */
+export function applyPoses(slots: Slot[], poseFor: (slot: Slot) => Pose) {
+  for (const slot of slots) {
+    const pose = poseFor(slot)
+    slot.stage.style.transform = pose.transform
+    slot.stage.style.opacity = pose.opacity
   }
 }

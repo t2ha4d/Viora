@@ -4,7 +4,7 @@ import { arcPose, swipePose } from './runway'
 describe('runway poses', () => {
   it('puts the middle card forward, level and fully visible', () => {
     expect(arcPose(0)).toEqual({
-      transform: 'translate3d(0, 0px, 0) scale(1.07) rotate(0deg)',
+      transform: 'translate3d(0, 0px, 0) scale(1) rotate(0deg)',
       opacity: '1',
     })
   })

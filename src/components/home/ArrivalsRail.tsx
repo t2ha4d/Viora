@@ -1,4 +1,4 @@
-import { useMotionValueEvent, useScroll, useTransform } from 'motion/react'
+import { useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
 import * as m from 'motion/react-m'
 import {
   useCallback,
@@ -11,7 +11,8 @@ import {
 } from 'react'
 import { Container } from '@/components/ui/Container'
 import { useMotionAllowed } from '@/hooks/useMediaQuery'
-import { applyPoses, arcPose, swipePose } from '@/lib/runway'
+import { WHEEL_SPRING } from '@/lib/motion'
+import { applyPoses, arcPose, measureSlots, swipePose, type Slot } from '@/lib/runway'
 
 interface RailProps {
   heading: ReactNode
@@ -72,14 +73,16 @@ export function PinnedRail({ heading, footer, children }: RailProps) {
     target: sectionRef,
     offset: ['start start', 'end end'],
   })
-  const x = useTransform(scrollYProgress, (progress) => -progress * size.distance)
+  // The page itself scrolls as usual; the row follows it on a spring, so the jumps of a mouse
+  // wheel turn into a glide.
+  const progress = useSpring(scrollYProgress, WHEEL_SPRING)
+  const x = useTransform(progress, (value) => -value * size.distance)
 
+  // Measured when the layout changes, never while scrolling.
+  const layout = useRef<{ slots: Slot[]; half: number }>({ slots: [], half: 1 })
   const pose = useCallback((shift: number) => {
-    const frame = frameRef.current
-    const track = trackRef.current
-    if (!frame || !track) return
-    const half = frame.clientWidth / 2
-    applyPoses(items(track), (centre) => arcPose((centre + shift - half) / half))
+    const { slots, half } = layout.current
+    applyPoses(slots, (slot) => arcPose((slot.centre + shift - half) / half))
   }, [])
 
   const measure = useCallback(() => {
@@ -91,8 +94,11 @@ export function PinnedRail({ heading, footer, children }: RailProps) {
     const side = Math.max(24, Math.round(frame.clientWidth / 2 - card.offsetWidth * 1.5 - gap))
     const distance = Math.max(0, track.scrollWidth - frame.clientWidth)
     setSize((old) => (old.side === side && old.distance === distance ? old : { distance, side }))
+    layout.current = { slots: measureSlots(track), half: frame.clientWidth / 2 }
+    // Arriving part way down the page: start there instead of gliding in from the first card.
+    progress.jump(scrollYProgress.get())
     pose(-scrollYProgress.get() * distance)
-  }, [pose, scrollYProgress])
+  }, [pose, progress, scrollYProgress])
 
   useLayoutWatch(trackRef, measure)
   useMotionValueEvent(x, 'change', pose)
@@ -127,7 +133,7 @@ export function PinnedRail({ heading, footer, children }: RailProps) {
           <div ref={frameRef} className="overflow-x-clip py-9">
             <m.ul
               ref={trackRef}
-              className="relative flex w-max gap-6"
+              className="relative flex w-max gap-6 will-change-transform"
               style={{ x, paddingInline: size.side }}
               onFocus={revealFocused}
             >
@@ -146,19 +152,26 @@ export function PinnedRail({ heading, footer, children }: RailProps) {
 export function SwipeRail({ heading, footer, children }: RailProps) {
   const trackRef = useRef<HTMLUListElement>(null)
   const motion = useMotionAllowed()
+  const layout = useRef<{ slots: Slot[]; half: number }>({ slots: [], half: 0 })
 
   const pose = useCallback(() => {
     const track = trackRef.current
     if (!track) return
-    if (!motion) {
-      applyPoses(items(track), () => ({ transform: '', opacity: '' }))
-      return
-    }
-    const middle = track.scrollLeft + track.clientWidth / 2
-    applyPoses(items(track), (centre, width) => swipePose((centre - middle) / width))
+    const { slots, half } = layout.current
+    const middle = track.scrollLeft + half
+    applyPoses(slots, (slot) =>
+      motion ? swipePose((slot.centre - middle) / slot.width) : { transform: '', opacity: '' },
+    )
   }, [motion])
 
-  useLayoutWatch(trackRef, pose)
+  const measure = useCallback(() => {
+    const track = trackRef.current
+    if (!track) return
+    layout.current = { slots: measureSlots(track), half: track.clientWidth / 2 }
+    pose()
+  }, [pose])
+
+  useLayoutWatch(trackRef, measure)
 
   return (
     <section aria-labelledby="new-title" className="py-16 sm:py-20">

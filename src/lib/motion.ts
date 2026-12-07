@@ -20,6 +20,9 @@ export const DISTANCE = 24
 /** Smooths scroll-linked movement without letting it lag noticeably. */
 export const SCROLL_SPRING = { stiffness: 220, damping: 36, restDelta: 0.001 }
 
+/** Softer than SCROLL_SPRING: it has to spread each jump of a mouse wheel over several frames. */
+export const WHEEL_SPRING = { stiffness: 90, damping: 22, mass: 0.5, restDelta: 0.0002 }
+
 export const TRANSITION = { duration: DURATION.base, ease: EASE }
 
 /** Delay for the nth item of a group, capped so long lists never keep the visitor waiting. */

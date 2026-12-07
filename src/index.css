@@ -491,6 +491,13 @@
 
 /* New arrivals runway. Position on the arc is written by lib/runway; this is the close-up. Every
    moving part uses transform or opacity only. */
+/* Each card gets its own layer, so moving it along the arc repaints nothing. */
+@media (prefers-reduced-motion: no-preference) {
+  .runway-stage {
+    will-change: transform, opacity;
+  }
+}
+
 .runway-stage:hover,
 .runway-stage:focus-within {
   position: relative;
