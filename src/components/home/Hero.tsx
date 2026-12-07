@@ -10,14 +10,15 @@ interface HeroProps {
   ref?: Ref<HTMLElement>
   /** When true the bottle is drawn by the travelling layer, so the hero only leaves it room. */
   bottleTravels: boolean
-  /** True on the first visit, when the text arrives with the spray. */
+  /** True on the first visit, when the supporting text arrives with the spray. */
   intro: boolean
   spraying: boolean
   onSprayDone: () => void
 }
 
 export function Hero({ ref, bottleTravels, intro, spraying, onSprayDone }: HeroProps) {
-  // With the intro, each line appears in turn; otherwise the block fades up as one.
+  // With the intro, the title is there at once and the mist passes over it, while the other
+  // lines appear in turn. Otherwise the block fades up as one.
   const line = (index: number) =>
     intro
       ? {
@@ -58,26 +59,22 @@ export function Hero({ ref, bottleTravels, intro, spraying, onSprayDone }: HeroP
           </p>
           <h1
             id="hero-title"
-            style={line(1).style}
-            className={cn(
-              'text-5xl leading-[1.05] text-white sm:text-6xl xl:text-7xl',
-              line(1).className,
-            )}
+            className="text-5xl leading-[1.05] text-white sm:text-6xl xl:text-7xl"
           >
             Your first choice for <span className="text-gold-500">perfumes</span>
           </h1>
           <p
-            style={line(2).style}
-            className={cn('mx-auto mt-6 max-w-md text-lg text-gold-100 lg:mx-0', line(2).className)}
+            style={line(1).style}
+            className={cn('mx-auto mt-6 max-w-md text-lg text-gold-100 lg:mx-0', line(1).className)}
           >
             A unique experience for every special moment. Discover iconic houses and signature
             scents, chosen with care.
           </p>
           <div
-            style={line(3).style}
+            style={line(2).style}
             className={cn(
               'mt-8 flex flex-wrap justify-center gap-3 lg:justify-start',
-              line(3).className,
+              line(2).className,
             )}
           >
             <ButtonLink to="/collection" size="lg">
