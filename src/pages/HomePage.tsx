@@ -1,5 +1,5 @@
 import { BrandStrip } from '@/components/home/BrandStrip'
-import { Hero } from '@/components/home/Hero'
+import { HeroShowcase } from '@/components/home/HeroShowcase'
 import { NewArrivals } from '@/components/home/NewArrivals'
 import { ShopByGender } from '@/components/home/ShopByGender'
 import { Testimonials } from '@/components/home/Testimonials'
@@ -26,7 +26,7 @@ export default function HomePage() {
           ],
         }}
       />
-      <Hero />
+      <HeroShowcase />
       <BrandStrip />
       <WhyViora />
       <NewArrivals />

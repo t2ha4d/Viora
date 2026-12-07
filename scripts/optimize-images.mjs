@@ -1,6 +1,6 @@
 // Turns the originals in assets-src/ into the optimised WebP files the app bundles.
 // Run with `npm run images`; outputs go to src/assets/ and public/.
-import { mkdirSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { basename } from 'node:path'
 import sharp from 'sharp'
 
@@ -29,6 +29,27 @@ for (const width of [800, 1600]) {
 await sharp('assets-src/home/floral-gold.png')
   .webp({ quality: 85 })
   .toFile('src/assets/home/floral-gold.webp')
+
+// Home hero bottle, trimmed so it can be positioned precisely. A higher-resolution cut-out of the
+// same perfume at assets-src/home/hero-bottle.png takes priority over the catalogue image.
+const heroBottle = existsSync('assets-src/home/hero-bottle.png')
+  ? 'assets-src/home/hero-bottle.png'
+  : 'assets-src/products/chanel-gabrielle-edp.png'
+const trimmed = await sharp(heroBottle).trim().toBuffer()
+await sharp(trimmed)
+  .resize({ height: 1000, withoutEnlargement: true })
+  .webp({ quality: 86, alphaQuality: 100 })
+  .toFile('src/assets/home/hero-bottle.webp')
+
+// Optional photos behind the three fragrance stages; gradients are used while they are missing.
+for (const stage of ['opening', 'heart', 'trail']) {
+  const source = `assets-src/home/story-${stage}.jpg`
+  if (!existsSync(source)) continue
+  await sharp(source)
+    .resize({ width: 1100, height: 1300, fit: 'cover' })
+    .webp({ quality: 74 })
+    .toFile(`src/assets/home/story-${stage}.webp`)
+}
 
 // Logo: trim the transparent margins (the original is mostly empty canvas), 2x for the header.
 const logo = sharp('assets-src/logo.png').trim()
