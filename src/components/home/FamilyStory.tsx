@@ -6,6 +6,7 @@ import { Reveal } from '@/components/motion/Reveal'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { cn } from '@/lib/cn'
+import { brandedName } from '@/lib/productName'
 import type { Product } from '@/types'
 import { familyLink, STAGES } from './featured'
 import { StageScene } from './StageScene'
@@ -44,7 +45,7 @@ function StagePerfume({
     <p className={cn('text-sm', muted)}>
       Pictured:{' '}
       <Link to={`/product/${slug}`} className="font-semibold underline underline-offset-4">
-        {product.brand.name} {product.name}
+        {brandedName(product)}
       </Link>
     </p>
   )

@@ -20,6 +20,7 @@ import { usePageMeta } from '@/hooks/usePageMeta'
 import { absoluteUrl } from '@/lib/site'
 import { formatPrice } from '@/lib/format'
 import { hasWhiteBackground } from '@/lib/productImage'
+import { brandedName, productTitle } from '@/lib/productName'
 import { enterDelay, staggerDelay } from '@/lib/motion'
 import { useCartDrawer } from '@/store/cartDrawerStore'
 import { useCartStore } from '@/store/cartStore'
@@ -49,7 +50,7 @@ function ProductDetail({ product }: { product: Product }) {
   const prices = product.sizes.map((s) => s.price)
 
   usePageMeta({
-    title: `${brand.name} ${product.name} ${product.concentration}`,
+    title: productTitle(product),
     description: `${product.description} Available in ${product.sizes.map((s) => `${s.ml} ml`).join(', ')}.`,
     image,
     type: 'product',
@@ -64,7 +65,7 @@ function ProductDetail({ product }: { product: Product }) {
           '@graph': [
             {
               '@type': 'Product',
-              name: `${brand.name} ${product.name}`,
+              name: brandedName(product),
               description: product.description,
               image: absoluteUrl(image),
               brand: { '@type': 'Brand', name: brand.name },
@@ -118,7 +119,7 @@ function ProductDetail({ product }: { product: Product }) {
             <ProductImage
               product={product}
               sizes="(min-width: 1024px) 448px, 90vw"
-              alt={`${brand.name} ${product.name} ${product.concentration} bottle`}
+              alt={`${productTitle(product)} bottle`}
               fetchPriority="high"
               className="aspect-square w-full object-contain transition-transform duration-(--motion-base)"
               // The bottle grows and shrinks with the chosen size.
