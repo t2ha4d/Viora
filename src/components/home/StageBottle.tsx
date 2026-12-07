@@ -47,3 +47,12 @@ export function FlipBottle({ stage, className }: { stage: number; className?: st
     </div>
   )
 }
+
+/** The soft shadow under the floating bottle. */
+export function BottleShadow({ className }: { className?: string }) {
+  return (
+    <div aria-hidden="true" className={className}>
+      <div className="float-shadow h-7 rounded-[50%] bg-black/75 blur-lg" />
+    </div>
+  )
+}

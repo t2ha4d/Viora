@@ -318,6 +318,30 @@
   }
 }
 
+/* The hero bottle drifts up and down, and its shadow tightens as it rises. It uses its own
+   element so it never fights the scroll movement or the spray. Still with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .float-bottle {
+    animation: float-bottle 5.5s ease-in-out infinite;
+  }
+  .float-shadow {
+    animation: float-shadow 5.5s ease-in-out infinite;
+  }
+}
+
+@keyframes float-bottle {
+  50% {
+    translate: 0 -16px;
+  }
+}
+
+@keyframes float-shadow {
+  50% {
+    opacity: 0.5;
+    scale: 0.78 1;
+  }
+}
+
 /* The small dip of a pressed atomiser. */
 .spray-press {
   animation: spray-press var(--motion-base) var(--motion-ease);

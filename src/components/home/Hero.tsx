@@ -4,7 +4,7 @@ import { Container } from '@/components/ui/Container'
 import { cn } from '@/lib/cn'
 import { SPRAY } from '@/lib/motion'
 import { SprayBurst } from './SprayBurst'
-import { BottleImage } from './StageBottle'
+import { BottleImage, BottleShadow } from './StageBottle'
 
 interface HeroProps {
   ref?: Ref<HTMLElement>
@@ -40,10 +40,18 @@ export function Hero({ ref, bottleTravels, intro, spraying, onSprayDone }: HeroP
       <Container className="relative grid items-center gap-8 py-10 lg:grid-cols-2 lg:gap-0 lg:py-16">
         <div className="grid place-items-center">
           {!bottleTravels && (
-            <BottleImage
-              hero
-              className={cn('h-[34svh] min-h-52 lg:h-[min(24.5rem,56svh)]', intro && 'spray-press')}
-            />
+            <div className="relative">
+              <div className="float-bottle">
+                <BottleImage
+                  hero
+                  className={cn(
+                    'h-[34svh] min-h-52 lg:h-[min(24.5rem,56svh)]',
+                    intro && 'spray-press',
+                  )}
+                />
+              </div>
+              <BottleShadow className="absolute inset-x-[8%] -bottom-4" />
+            </div>
           )}
         </div>
 

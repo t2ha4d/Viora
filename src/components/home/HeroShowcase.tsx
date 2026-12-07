@@ -8,7 +8,7 @@ import { SCROLL_SPRING } from '@/lib/motion'
 import { PinnedFamilyStory, StackedFamilyStory } from './FamilyStory'
 import { CINEMATIC_QUERY } from './featured'
 import { Hero } from './Hero'
-import { FlipBottle } from './StageBottle'
+import { BottleShadow, FlipBottle } from './StageBottle'
 import { useOpeningSpray } from './useOpeningSpray'
 
 /**
@@ -28,6 +28,8 @@ export function HeroShowcase() {
   const x = useTransform(progress, [0, 1], ['0%', '100%'])
   const rotate = useTransform(progress, [0, 1], [-9, 0])
   const scale = useTransform(progress, [0, 1], [1, 0.84])
+  // The story panel has its own plinth, so the hero's shadow stays behind.
+  const shadow = useTransform(progress, [0, 0.6], [1, 0])
 
   return (
     <div className="relative">
@@ -61,7 +63,15 @@ export function HeroShowcase() {
                     style={{ rotate, scale }}
                     className={spray.intro ? 'spray-press' : undefined}
                   >
-                    <FlipBottle stage={step} className="h-[min(24.5rem,56svh)]" />
+                    <div className="float-bottle">
+                      <FlipBottle stage={step} className="h-[min(24.5rem,56svh)]" />
+                    </div>
+                  </m.div>
+                  <m.div
+                    style={{ opacity: shadow }}
+                    className="absolute left-1/2 top-[calc(50%+min(24.5rem,56svh)*0.53)] w-60 -translate-x-1/2"
+                  >
+                    <BottleShadow />
                   </m.div>
                 </m.div>
               </div>
