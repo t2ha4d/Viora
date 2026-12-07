@@ -1,3 +1,4 @@
+import { CurvedEdge } from '@/components/motion/CurvedEdge'
 import { Container } from '@/components/ui/Container'
 import { Rating } from '@/components/ui/Rating'
 import { SectionHeading } from '@/components/ui/SectionHeading'
@@ -11,7 +12,11 @@ const initials = (name: string) =>
 
 export function Testimonials() {
   return (
-    <section aria-labelledby="testimonials-title" className="on-dark bg-night-900 py-20 sm:py-28">
+    <section
+      aria-labelledby="testimonials-title"
+      className="on-dark relative z-20 bg-night-900 py-20 sm:py-28"
+    >
+      <CurvedEdge className="fill-night-900" />
       <Container>
         <div className="[&_h2]:text-gold-500 [&_p]:text-gold-100">
           <SectionHeading
