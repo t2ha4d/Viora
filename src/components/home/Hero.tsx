@@ -1,11 +1,16 @@
-import type { Ref } from 'react'
-import { ButtonLink } from '@/components/ui/Button'
+import { lazy, Suspense, useState, type Ref } from 'react'
+import { Button, ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { GoldBackdrop } from '@/components/ui/GoldBackdrop'
 import { cn } from '@/lib/cn'
 import { SPRAY } from '@/lib/motion'
 import { SprayBurst } from './SprayBurst'
 import { BottleImage, BottleShadow } from './StageBottle'
+
+// Downloaded only when someone asks for it.
+const ScentQuiz = lazy(() =>
+  import('@/components/quiz/ScentQuiz').then((module) => ({ default: module.ScentQuiz })),
+)
 
 interface HeroProps {
   ref?: Ref<HTMLElement>
@@ -18,6 +23,8 @@ interface HeroProps {
 }
 
 export function Hero({ ref, bottleTravels, intro, spraying, onSprayDone }: HeroProps) {
+  const [quiz, setQuiz] = useState<'unused' | 'open' | 'closed'>('unused')
+
   // With the intro, the title is there at once and the mist passes over it, while the other
   // lines appear in turn. Otherwise the block fades up as one.
   const line = (index: number) =>
@@ -86,13 +93,23 @@ export function Hero({ ref, bottleTravels, intro, spraying, onSprayDone }: HeroP
             <ButtonLink to="/collection" size="lg">
               Discover now
             </ButtonLink>
-            <ButtonLink to="/brands" size="lg" variant="outline-light">
-              Shop by brand
-            </ButtonLink>
+            <Button
+              size="lg"
+              variant="outline-light"
+              aria-haspopup="dialog"
+              onClick={() => setQuiz('open')}
+            >
+              Find my scent
+            </Button>
           </div>
         </div>
       </Container>
       {spraying && <SprayBurst onDone={onSprayDone} />}
+      {quiz !== 'unused' && (
+        <Suspense fallback={null}>
+          <ScentQuiz open={quiz === 'open'} onClose={() => setQuiz('closed')} />
+        </Suspense>
+      )}
     </section>
   )
 }

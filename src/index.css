@@ -470,6 +470,29 @@
   }
 }
 
+/* Moving between the quiz questions. */
+.quiz-forward {
+  animation: quiz-forward var(--motion-base) var(--motion-ease) both;
+}
+
+.quiz-back {
+  animation: quiz-back var(--motion-base) var(--motion-ease) both;
+}
+
+@keyframes quiz-forward {
+  from {
+    opacity: 0;
+    translate: 28px 0;
+  }
+}
+
+@keyframes quiz-back {
+  from {
+    opacity: 0;
+    translate: -28px 0;
+  }
+}
+
 /* The small dip of a pressed atomiser. */
 .spray-press {
   animation: spray-press var(--motion-base) var(--motion-ease);
