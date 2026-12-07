@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ShoppingBag, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { AnimatedList } from '@/components/motion/AnimatedList'
 import { ProductImage } from '@/components/product/ProductImage'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -27,7 +28,7 @@ export default function CartPage() {
 
   if (items.length === 0) {
     return (
-      <Container className="py-24 text-center">
+      <Container className="animate-fade-up py-24 text-center">
         <ShoppingBag size={48} aria-hidden="true" className="mx-auto text-gold-700" />
         <h1 className="mt-6 text-4xl sm:text-5xl">Your cart is empty</h1>
         <p className="mx-auto mt-3 max-w-md text-neutral-700">
@@ -69,68 +70,71 @@ export default function CartPage() {
       <h1 className="mb-8 text-4xl sm:text-5xl">Your cart</h1>
 
       <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
-        <ul className="divide-y divide-gold-300/70 rounded-2xl border border-gold-300/70 bg-white">
-          {lines.map(({ item, product, size, lineTotal }) => (
-            <li key={`${item.productId}-${item.ml}`} className="flex gap-4 p-4 sm:gap-6 sm:p-6">
-              {product && size ? (
-                <>
-                  <Link
-                    to={`/product/${product.slug}`}
-                    className="size-24 shrink-0 overflow-hidden rounded-xl border border-gold-300/50 bg-white sm:size-32"
-                    aria-hidden="true"
-                    tabIndex={-1}
-                  >
-                    <ProductImage
-                      product={product}
-                      sizes="(min-width: 640px) 128px, 96px"
-                      loading="lazy"
-                      className="size-full object-contain p-2"
-                    />
-                  </Link>
-                  <div className="flex min-w-0 flex-1 flex-col gap-3">
-                    <div className="flex justify-between gap-4">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-widest text-gold-800">
-                          {product.brand.name}
-                        </p>
-                        <h2 className="font-sans text-lg font-semibold leading-snug">
-                          <Link to={`/product/${product.slug}`} className="hover:underline">
-                            {product.name}
-                          </Link>
-                        </h2>
-                        <p className="text-sm text-neutral-700">
-                          {product.concentration} · {item.ml} ml · {formatPrice(size.price)} each
-                        </p>
-                      </div>
-                      <p className="font-semibold">{formatPrice(lineTotal)}</p>
-                    </div>
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
-                      <QuantityStepper
-                        value={item.quantity}
-                        label={`${product.name}, ${item.ml} ml`}
-                        onChange={(q) => setQuantity(item.productId, item.ml, q)}
-                      />
-                      <RemoveButton
-                        label={`${product.name}, ${item.ml} ml`}
-                        onClick={() => removeItem(item.productId, item.ml)}
-                      />
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <div className="flex flex-1 flex-wrap items-center justify-between gap-3">
-                  <p className="text-neutral-700">
-                    This item is no longer available and is not included in your total.
-                  </p>
-                  <RemoveButton
-                    label="unavailable item"
-                    onClick={() => removeItem(item.productId, item.ml)}
+        <AnimatedList
+          items={lines}
+          itemKey={({ item }) => `${item.productId}-${item.ml}`}
+          className="divide-y divide-gold-300/70 self-start overflow-hidden rounded-2xl border border-gold-300/70 bg-white"
+          itemClassName="flex animate-fade-up gap-4 bg-white p-4 sm:gap-6 sm:p-6"
+        >
+          {({ item, product, size, lineTotal }) =>
+            product && size ? (
+              <>
+                <Link
+                  to={`/product/${product.slug}`}
+                  className="size-24 shrink-0 overflow-hidden rounded-xl border border-gold-300/50 bg-white sm:size-32"
+                  aria-hidden="true"
+                  tabIndex={-1}
+                >
+                  <ProductImage
+                    product={product}
+                    sizes="(min-width: 640px) 128px, 96px"
+                    loading="lazy"
+                    className="size-full object-contain p-2"
                   />
+                </Link>
+                <div className="flex min-w-0 flex-1 flex-col gap-3">
+                  <div className="flex justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-widest text-gold-800">
+                        {product.brand.name}
+                      </p>
+                      <h2 className="font-sans text-lg font-semibold leading-snug">
+                        <Link to={`/product/${product.slug}`} className="hover:underline">
+                          {product.name}
+                        </Link>
+                      </h2>
+                      <p className="text-sm text-neutral-700">
+                        {product.concentration} · {item.ml} ml · {formatPrice(size.price)} each
+                      </p>
+                    </div>
+                    <p className="font-semibold">{formatPrice(lineTotal)}</p>
+                  </div>
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
+                    <QuantityStepper
+                      value={item.quantity}
+                      label={`${product.name}, ${item.ml} ml`}
+                      onChange={(q) => setQuantity(item.productId, item.ml, q)}
+                    />
+                    <RemoveButton
+                      label={`${product.name}, ${item.ml} ml`}
+                      onClick={() => removeItem(item.productId, item.ml)}
+                    />
+                  </div>
                 </div>
-              )}
-            </li>
-          ))}
-        </ul>
+              </>
+            ) : (
+              <div className="flex flex-1 flex-wrap items-center justify-between gap-3">
+                <p className="text-neutral-700">
+                  This item is no longer available and is not included in your total.
+                </p>
+                <RemoveButton
+                  label="unavailable item"
+                  onClick={() => removeItem(item.productId, item.ml)}
+                />
+              </div>
+            )
+          }
+        </AnimatedList>
 
         <aside
           aria-labelledby="summary-title"
@@ -150,7 +154,9 @@ export default function CartPage() {
             </div>
             <div className="flex justify-between border-t border-gold-300/70 pt-3 text-base font-semibold">
               <dt>Total</dt>
-              <dd>{formatPrice(total)}</dd>
+              <dd key={total} className="animate-fade-in">
+                {formatPrice(total)}
+              </dd>
             </div>
           </dl>
           {canCheckout && remaining > 0 && (
