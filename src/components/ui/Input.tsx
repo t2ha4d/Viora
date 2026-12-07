@@ -45,7 +45,9 @@ export function Input({
             'h-12 w-full rounded-full border bg-white px-5 text-base text-night-900 placeholder:text-neutral-500',
             'transition-colors focus-visible:outline-2 focus-visible:outline-offset-1',
             icon || endAdornment ? 'pr-12' : false,
-            error ? 'border-red-700' : 'border-gold-700/60 hover:border-gold-700',
+            error
+              ? 'border-red-700 in-[.on-dark]:border-red-400'
+              : 'border-gold-700/60 hover:border-gold-700',
           )}
           {...props}
         />
@@ -62,12 +64,16 @@ export function Input({
         )}
       </div>
       {error ? (
-        <p id={errorId} role="alert" className="mt-1.5 text-sm text-red-700">
+        <p
+          id={errorId}
+          role="alert"
+          className="mt-1.5 text-sm text-red-700 in-[.on-dark]:text-red-300"
+        >
           {error}
         </p>
       ) : (
         hint && (
-          <p id={hintId} className="mt-1.5 text-sm text-neutral-600">
+          <p id={hintId} className="mt-1.5 text-sm text-neutral-600 in-[.on-dark]:text-gold-100">
             {hint}
           </p>
         )

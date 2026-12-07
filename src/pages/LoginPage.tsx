@@ -51,7 +51,7 @@ export default function LoginPage() {
       footer={
         <>
           New to Viora?{' '}
-          <Link to="/signup" className="font-semibold text-gold-800 underline underline-offset-4">
+          <Link to="/signup" className="font-semibold text-gold-300 underline underline-offset-4">
             Create an account
           </Link>
         </>
@@ -83,7 +83,7 @@ export default function LoginPage() {
         <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
           {isSubmitting ? 'Logging in…' : 'Log in'}
         </Button>
-        <p className="text-center text-xs text-neutral-600">
+        <p className="text-center text-xs text-gold-100">
           Demo only: any valid email and password will work. Nothing is sent anywhere.
         </p>
       </form>

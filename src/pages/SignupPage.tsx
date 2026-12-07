@@ -49,7 +49,7 @@ export default function SignupPage() {
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-gold-800 underline underline-offset-4">
+          <Link to="/login" className="font-semibold text-gold-300 underline underline-offset-4">
             Log in
           </Link>
         </>
