@@ -351,37 +351,37 @@
   }
 }
 
-/* The moving scene behind the log in and sign up forms. */
-.auth-backdrop {
+/* The moving scene behind the hero and the account forms (GoldBackdrop). */
+.gold-backdrop {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
 
-.auth-backdrop > span {
+.gold-backdrop > span {
   position: absolute;
   display: block;
 }
 
-.auth-glow {
+.gold-glow {
   width: 90vmax;
   height: 90vmax;
   border-radius: 50%;
 }
 
-.auth-glow-gold {
+.gold-glow-warm {
   top: -45vmax;
   left: -30vmax;
   background: radial-gradient(closest-side, rgb(215 184 112 / 0.42), transparent);
 }
 
-.auth-glow-blue {
+.gold-glow-blue {
   right: -40vmax;
   bottom: -40vmax;
   background: radial-gradient(closest-side, rgb(58 78 170 / 0.55), transparent);
 }
 
-.auth-glow-amber {
+.gold-glow-amber {
   top: 20%;
   left: 25%;
   width: 60vmax;
@@ -389,7 +389,7 @@
   background: radial-gradient(closest-side, rgb(144 120 65 / 0.4), transparent);
 }
 
-.auth-beam {
+.gold-beam {
   top: -50%;
   left: 20%;
   width: 28vmax;
@@ -399,7 +399,7 @@
 }
 
 /* Gold specks on a repeating tile; rising by exactly one tile makes the loop seamless. */
-.auth-dust {
+.gold-dust {
   inset: 0 0 -320px;
   opacity: 0.55;
   background-image:
@@ -410,29 +410,29 @@
   background-size: 320px 320px;
 }
 
-.auth-dust-near {
+.gold-dust-near {
   opacity: 0.35;
   translate: 130px 0;
   scale: 1.35;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .auth-glow-gold {
+  .gold-glow-warm {
     animation: drift-a 17s ease-in-out infinite alternate;
   }
-  .auth-glow-blue {
+  .gold-glow-blue {
     animation: drift-b 21s ease-in-out infinite alternate;
   }
-  .auth-glow-amber {
+  .gold-glow-amber {
     animation: drift-c 13s ease-in-out infinite alternate;
   }
-  .auth-beam {
+  .gold-beam {
     animation: sweep 15s ease-in-out infinite alternate;
   }
-  .auth-dust {
+  .gold-dust {
     animation: rise-dust 26s linear infinite;
   }
-  .auth-dust-near {
+  .gold-dust-near {
     animation-duration: 17s;
   }
 }

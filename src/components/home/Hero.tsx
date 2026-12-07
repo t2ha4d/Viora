@@ -1,6 +1,7 @@
 import type { Ref } from 'react'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
+import { GoldBackdrop } from '@/components/ui/GoldBackdrop'
 import { cn } from '@/lib/cn'
 import { SPRAY } from '@/lib/motion'
 import { SprayBurst } from './SprayBurst'
@@ -33,10 +34,7 @@ export function Hero({ ref, bottleTravels, intro, spraying, onSprayDone }: HeroP
       aria-labelledby="hero-title"
       className="on-dark relative -mt-(--header-h) flex min-h-svh items-center overflow-hidden bg-night-900 pt-(--header-h)"
     >
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(40rem_32rem_at_50%_22%,rgb(215_184_112/0.28),transparent_70%)] lg:bg-[radial-gradient(48rem_38rem_at_26%_50%,rgb(215_184_112/0.3),transparent_70%)]"
-      />
+      <GoldBackdrop />
       <Container className="relative grid items-center gap-8 py-10 lg:grid-cols-2 lg:gap-0 lg:py-16">
         <div className="grid place-items-center">
           {!bottleTravels && (

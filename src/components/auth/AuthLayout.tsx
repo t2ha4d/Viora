@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { AuthBackdrop } from './AuthBackdrop'
+import { GoldBackdrop } from '@/components/ui/GoldBackdrop'
 
 interface AuthLayoutProps {
   title: string
@@ -11,7 +11,7 @@ interface AuthLayoutProps {
 export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProps) {
   return (
     <div className="on-dark relative -mt-(--header-h) min-h-svh overflow-hidden bg-night-900 text-ivory">
-      <AuthBackdrop />
+      <GoldBackdrop />
       <div className="relative mx-auto grid min-h-svh max-w-7xl items-center px-4 pb-12 pt-[calc(var(--header-h)+1.5rem)] sm:px-8 lg:grid-cols-2 lg:gap-16">
         <p className="hidden max-w-md animate-fade-up font-display text-5xl leading-tight text-gold-300 lg:block">
           A unique experience for every special moment.
