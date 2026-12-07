@@ -41,15 +41,19 @@ export function RunwayCard({ product }: { product: Product }) {
     >
       <div className="relative aspect-[6/5]">
         <span aria-hidden="true" className="runway-glow absolute inset-0" />
-        <div className="runway-bottle absolute inset-3">
+        {/* A photo with a white background is blended away, but only inside its card: it must not
+            rise over the edge, where the white would show. */}
+        <div
+          className={cn(
+            'runway-bottle absolute inset-3',
+            hasWhiteBackground(product.slug) && 'runway-bottle-flat mix-blend-multiply',
+          )}
+        >
           <ProductImage
             product={product}
             sizes="(min-width: 1024px) 300px, 60vw"
             loading="lazy"
-            className={cn(
-              'size-full object-contain',
-              hasWhiteBackground(product.slug) && 'mix-blend-multiply',
-            )}
+            className="size-full object-contain"
           />
         </div>
         <span className="absolute left-3 top-3 rounded-full bg-night-900 px-3 py-1 text-xs font-semibold tracking-wide text-gold-300">

@@ -564,4 +564,9 @@
   .runway-card:focus-within .runway-bottle {
     transform: translateY(-1.75rem) scale(1.1);
   }
+
+  .runway-card:hover .runway-bottle-flat,
+  .runway-card:focus-within .runway-bottle-flat {
+    transform: scale(1.04);
+  }
 }
