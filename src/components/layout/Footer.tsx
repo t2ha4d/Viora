@@ -37,6 +37,7 @@ function HomeFooter() {
 function CompactFooter() {
   return (
     <footer className="on-dark relative z-20 bg-night-900 text-gold-100">
+      <h2 className="sr-only">Site links</h2>
       <Container className="grid grid-cols-2 gap-6 py-8 lg:grid-cols-[1.4fr_1fr_1.5fr_1fr]">
         <div className="max-sm:col-span-2">
           <Link to="/" aria-label="Viora, home" className="inline-block">

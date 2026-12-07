@@ -56,7 +56,7 @@ export function RunwayCard({ product }: { product: Product }) {
             className="size-full object-contain"
           />
         </div>
-        <span className="absolute left-3 top-3 rounded-full bg-night-900 px-3 py-1 text-xs font-semibold tracking-wide text-gold-300">
+        <span className="absolute left-3 top-3 rounded-full bg-night-900 px-3 py-1 text-xs font-semibold tracking-wide text-ivory">
           New
         </span>
         <ul
