@@ -37,7 +37,7 @@ describe('summarize', () => {
   const line = (lineTotal: number) => ({ item: { productId: 'x', ml: 1, quantity: 1 }, lineTotal })
 
   it('charges no shipping for an empty cart', () => {
-    expect(summarize([])).toEqual({ subtotal: 0, shipping: 0, total: 0 })
+    expect(summarize([])).toEqual({ subtotal: 0, discount: 0, shipping: 0, total: 0 })
   })
 
   it('adds flat shipping under the threshold', () => {
@@ -81,5 +81,25 @@ describe('sanitizeItems', () => {
       { productId: 'a', ml: 50, quantity: 3 },
       { productId: 'b', ml: 50, quantity: MAX_QUANTITY },
     ])
+  })
+})
+
+describe('summarize with a discount', () => {
+  const line = (lineTotal: number) => [
+    { item: { productId: 'x1', ml: 50, quantity: 1 }, lineTotal },
+  ]
+
+  it('takes the percentage off in whole dollars', () => {
+    expect(summarize(line(205), 10)).toEqual({
+      subtotal: 205,
+      discount: 21,
+      shipping: 0,
+      total: 184,
+    })
+  })
+
+  it('keeps free shipping earned before the discount', () => {
+    expect(summarize(line(FREE_SHIPPING_THRESHOLD), 10).shipping).toBe(0)
+    expect(summarize(line(100), 10).total).toBe(100 - 10 + FLAT_SHIPPING)
   })
 })

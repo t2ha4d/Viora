@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ShoppingBag, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { PromoCode } from '@/components/cart/PromoCode'
 import { AnimatedList } from '@/components/motion/AnimatedList'
 import { ProductCard } from '@/components/product/ProductCard'
 import { ProductImage } from '@/components/product/ProductImage'
@@ -11,6 +12,7 @@ import { QuantityStepper } from '@/components/ui/QuantityStepper'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useProducts, useProductsByIds } from '@/hooks/useCatalog'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { usePromo } from '@/hooks/usePromo'
 import { buildLines, FREE_SHIPPING_THRESHOLD, summarize } from '@/lib/cart'
 import { formatPrice } from '@/lib/format'
 import { useCartStore } from '@/store/cartStore'
@@ -45,7 +47,8 @@ export default function CartPage() {
   const { data: products, isPending, isError, refetch } = useProductsByIds(ids)
 
   const lines = useMemo(() => buildLines(items, products ?? []), [items, products])
-  const { subtotal, shipping, total } = summarize(lines)
+  const promo = usePromo()
+  const { subtotal, discount, shipping, total } = summarize(lines, promo?.percent)
 
   if (items.length === 0) {
     return (
@@ -170,6 +173,12 @@ export default function CartPage() {
               <dt>Subtotal</dt>
               <dd>{formatPrice(subtotal)}</dd>
             </div>
+            {promo && discount > 0 && (
+              <div className="flex animate-fade-in justify-between text-gold-800">
+                <dt>Discount ({promo.code})</dt>
+                <dd>−{formatPrice(discount)}</dd>
+              </div>
+            )}
             <div className="flex justify-between">
               <dt>Shipping</dt>
               <dd>{shipping === 0 ? 'Free' : formatPrice(shipping)}</dd>
@@ -181,6 +190,7 @@ export default function CartPage() {
               </dd>
             </div>
           </dl>
+          <PromoCode applied={promo} />
           {canCheckout && remaining > 0 && (
             <p className="mt-4 rounded-lg bg-gold-100 p-3 text-sm text-gold-900">
               Add {formatPrice(remaining)} more for free shipping.

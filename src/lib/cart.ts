@@ -22,10 +22,13 @@ export function buildLines(items: CartItem[], products: Product[]): CartLine[] {
   })
 }
 
-export function summarize(lines: CartLine[]) {
+export function summarize(lines: CartLine[], discountPercent = 0) {
   const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0)
+  // Free shipping is judged before the discount, so a code never takes it away.
   const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING
-  return { subtotal, shipping, total: subtotal + shipping }
+  // Whole dollars, like every price shown, so the summary always adds up.
+  const discount = Math.round((subtotal * discountPercent) / 100)
+  return { subtotal, discount, shipping, total: subtotal - discount + shipping }
 }
 
 export const clampQuantity = (q: number) => Math.min(MAX_QUANTITY, Math.max(1, Math.floor(q)))

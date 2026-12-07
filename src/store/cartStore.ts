@@ -5,6 +5,9 @@ import type { CartItem } from '@/types'
 
 interface CartState {
   items: CartItem[]
+  /** The promo code in use. Its value is never stored: the promo service decides that. */
+  promoCode?: string
+  setPromoCode: (code: string | undefined) => void
   addItem: (productId: string, ml: number, quantity?: number) => void
   setQuantity: (productId: string, ml: number, quantity: number) => void
   removeItem: (productId: string, ml: number) => void
@@ -20,6 +23,8 @@ export const useCartStore = create<CartState>()(
   persist(
     (set) => ({
       items: [],
+      promoCode: undefined,
+      setPromoCode: (promoCode) => set({ promoCode }),
       addItem: (productId, ml, quantity = 1) =>
         set((state) => {
           const existing = state.items.find(same(productId, ml))
@@ -39,17 +44,22 @@ export const useCartStore = create<CartState>()(
         })),
       removeItem: (productId, ml) =>
         set((state) => ({ items: state.items.filter((i) => !same(productId, ml)(i)) })),
-      clear: () => set({ items: [] }),
+      clear: () => set({ items: [], promoCode: undefined }),
     }),
     {
       name: STORAGE_KEY,
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ items: state.items }),
+      partialize: (state) => ({ items: state.items, promoCode: state.promoCode }),
       // Stored data is untrusted: it may be stale (product removed) or hand-edited.
-      merge: (persisted, current) => ({
-        ...current,
-        items: sanitizeItems((persisted as { items?: unknown } | undefined)?.items),
-      }),
+      merge: (persisted, current) => {
+        const stored = persisted as { items?: unknown; promoCode?: unknown } | undefined
+        const code = stored?.promoCode
+        return {
+          ...current,
+          items: sanitizeItems(stored?.items),
+          promoCode: typeof code === 'string' && code.length <= 30 ? code : undefined,
+        }
+      },
     },
   ),
 )
