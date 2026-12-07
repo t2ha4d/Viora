@@ -86,7 +86,7 @@ export function Header() {
           // Invisible rather than removed while closed, so closing can be animated. Invisible
           // links are also out of the tab order and hidden from screen readers.
           className={cn(
-            'absolute inset-x-0 top-full mt-2 origin-top rounded-3xl border border-white/15 bg-night-900/95 p-1.5 shadow-xl shadow-night-900/30 max-lg:transition-[opacity,translate,scale,visibility] lg:static lg:mt-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none',
+            'absolute inset-x-0 top-full mt-2 origin-top rounded-3xl border border-white/15 bg-night-900 p-1.5 shadow-xl shadow-night-900/30 max-lg:transition-[opacity,translate,scale,visibility] lg:static lg:mt-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none',
             !open && 'max-lg:invisible max-lg:-translate-y-1 max-lg:scale-95 max-lg:opacity-0',
           )}
         >
