@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { useNearViewport } from '@/hooks/useNearViewport'
 import { cn } from '@/lib/cn'
 import type { Ingredient } from '@/types'
 
@@ -32,12 +34,16 @@ export function IngredientArt({
   sizes: string
   className?: string
 }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const near = useNearViewport(ref)
+
   return (
     <div
+      ref={ref}
       aria-hidden="true"
       className={cn('relative overflow-hidden', palettes[ingredient.id], className)}
     >
-      {ingredient.image && (
+      {near && ingredient.image && (
         <img
           src={ingredient.image}
           srcSet={ingredient.imageSrcSet}
