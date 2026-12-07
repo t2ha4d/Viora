@@ -42,7 +42,11 @@ export const SPRAY = {
   burst: 0.35,
   /** When the last droplet has faded. */
   total: 1.6,
-  /** When the first line of text starts to appear, and the gap between lines. */
-  textStart: 0.25,
-  textStep: 0.18,
+}
+
+/** The hero text typing itself in on the first visit, in seconds. It ends at about 2.5. */
+export const TYPING = {
+  eyebrow: { start: 0.15, step: 0.03 },
+  title: { start: 0.65, step: 0.04 },
+  lead: { start: 1.75, step: 0.045 },
 }

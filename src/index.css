@@ -301,29 +301,14 @@
   transform: rotateY(-90deg);
 }
 
-/* Hero text appearing out of the opening spray. */
-.spray-in {
-  animation: spray-in var(--motion-slow) var(--motion-ease) both;
+/* Hero text typing itself in: each letter or word simply switches on at its turn. */
+.typed {
+  animation: typed 60ms linear both;
 }
 
-@media (width >= 64rem) {
-  .spray-in {
-    animation-name: spray-in-wide;
-  }
-}
-
-@keyframes spray-in {
+@keyframes typed {
   from {
     opacity: 0;
-    translate: 0 14px;
-  }
-}
-
-@keyframes spray-in-wide {
-  from {
-    opacity: 0;
-    filter: blur(12px);
-    translate: -28px 0;
   }
 }
 
