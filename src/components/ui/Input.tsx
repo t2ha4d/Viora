@@ -10,6 +10,8 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   icon?: ReactNode
   /** Interactive control on the right, e.g. a show/hide password button. */
   endAdornment?: ReactNode
+  /** Extra classes for the field itself (`className` goes to the wrapper). */
+  inputClassName?: string
   ref?: Ref<HTMLInputElement>
 }
 
@@ -20,6 +22,7 @@ export function Input({
   icon,
   endAdornment,
   className,
+  inputClassName,
   id,
   ref,
   ...props
@@ -48,6 +51,7 @@ export function Input({
             error
               ? 'border-red-700 in-[.on-dark]:border-red-400'
               : 'border-gold-700/60 hover:border-gold-700',
+            inputClassName,
           )}
           {...props}
         />

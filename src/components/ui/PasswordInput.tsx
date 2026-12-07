@@ -12,6 +12,9 @@ export function PasswordInput(props: PasswordInputProps) {
     <Input
       {...props}
       type={visible ? 'text' : 'password'}
+      // Larger dots while hidden; typed text and the placeholder keep the normal size.
+      inputClassName="[&[type=password]:not(:placeholder-shown)]:font-[Verdana,sans-serif] [&[type=password]:not(:placeholder-shown)]:text-2xl [&[type=password]:not(:placeholder-shown)]:tracking-[0.12em]"
+      placeholder={props.placeholder ?? ' '}
       endAdornment={
         <button
           type="button"
