@@ -14,7 +14,11 @@ export function ScentQuiz({ open, onClose }: { open: boolean; onClose: () => voi
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // Start on the choices rather than on the close button.
+      dialog.querySelector<HTMLElement>('input:checked, input, h3')?.focus()
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 
