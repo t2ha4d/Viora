@@ -8,7 +8,32 @@ import { ErrorMessage } from '@/components/ui/ErrorMessage'
 import { ProductCardSkeleton } from '@/components/ui/Skeleton'
 import { useBrands, useProducts } from '@/hooks/useCatalog'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { brandLogoHeight, getBrandLogo } from '@/lib/brandLogo'
 import { staggerDelay } from '@/lib/motion'
+
+/** The house's logo, with its name as the heading text for screen readers. */
+function BrandHeading({ id, name }: { id: string; name: string }) {
+  const logo = getBrandLogo(id)
+  if (!logo) {
+    return (
+      <h2 id={`${id}-title`} className="text-4xl sm:text-5xl">
+        {name}
+      </h2>
+    )
+  }
+  return (
+    <h2 id={`${id}-title`} className="flex min-h-16 items-end">
+      <span className="sr-only">{name}</span>
+      <img
+        src={logo}
+        alt=""
+        loading="lazy"
+        style={{ height: brandLogoHeight(id, 1.7) }}
+        className="w-auto max-w-full object-contain object-left"
+      />
+    </h2>
+  )
+}
 
 export default function BrandsPage() {
   const { data: brands = [], isError: brandsError, refetch: refetchBrands } = useBrands()
@@ -69,10 +94,8 @@ export default function BrandsPage() {
             <section key={b.id} id={b.id} aria-labelledby={`${b.id}-title`} className="py-14">
               <Reveal className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <h2 id={`${b.id}-title`} className="text-4xl sm:text-5xl">
-                    {b.name}
-                  </h2>
-                  <p className="mt-1 text-sm font-semibold uppercase tracking-widest text-gold-800">
+                  <BrandHeading id={b.id} name={b.name} />
+                  <p className="mt-3 text-sm font-semibold uppercase tracking-widest text-gold-800">
                     {b.country} · Est. {b.founded}
                   </p>
                   <p className="mt-3 max-w-xl text-neutral-700">{b.tagline}</p>
