@@ -1,7 +1,9 @@
 import { Gem, Hourglass, Sparkles, type LucideIcon } from 'lucide-react'
+import { Reveal } from '@/components/motion/Reveal'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import floral from '@/assets/home/floral-gold.webp'
+import { staggerDelay } from '@/lib/motion'
 
 const reasons: { icon: LucideIcon; title: string; text: string }[] = [
   {
@@ -40,16 +42,18 @@ export function WhyViora() {
           subtitle="We curate perfumes that reflect luxury and authenticity in every detail."
         />
         <ul className="grid gap-6 md:grid-cols-3">
-          {reasons.map(({ icon: Icon, title, text }) => (
-            <li
-              key={title}
-              className="rounded-2xl border border-gold-300/70 bg-white/80 p-8 text-center backdrop-blur-sm"
-            >
-              <span className="mx-auto grid size-14 place-items-center rounded-full bg-night-900 text-gold-500">
-                <Icon size={26} aria-hidden="true" />
-              </span>
-              <h3 className="mt-5 font-sans text-xl font-semibold">{title}</h3>
-              <p className="mt-3 text-neutral-700">{text}</p>
+          {reasons.map(({ icon: Icon, title, text }, i) => (
+            <li key={title}>
+              <Reveal
+                delay={staggerDelay(i * 2)}
+                className="h-full rounded-2xl border border-gold-300/70 bg-white/80 p-8 text-center backdrop-blur-sm transition-shadow hover:shadow-xl hover:shadow-gold-500/20"
+              >
+                <span className="mx-auto grid size-14 place-items-center rounded-full bg-night-900 text-gold-500">
+                  <Icon size={26} aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 font-sans text-xl font-semibold">{title}</h3>
+                <p className="mt-3 text-neutral-700">{text}</p>
+              </Reveal>
             </li>
           ))}
         </ul>
