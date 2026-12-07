@@ -102,8 +102,9 @@ export function Header() {
             <ShoppingBag size={20} aria-hidden="true" />
             {cartCount > 0 && (
               <span
+                key={cartCount}
                 aria-hidden="true"
-                className="absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-gold-500 px-1 text-xs font-bold leading-5 text-night-900"
+                className="animate-pop absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-gold-500 px-1 text-xs font-bold leading-5 text-night-900"
               >
                 {cartCount}
               </span>

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
+import { CartDrawer } from '@/components/cart/CartDrawer'
 import { Footer } from './Footer'
 import { Header } from './Header'
 
@@ -30,6 +31,7 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <CartDrawer />
       <ScrollRestoration />
     </div>
   )

@@ -17,11 +17,19 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { absoluteUrl } from '@/lib/site'
 import { formatPrice } from '@/lib/format'
+import { useCartDrawer } from '@/store/cartDrawerStore'
 import { useCartStore } from '@/store/cartStore'
 import type { Product } from '@/types'
 import NotFoundPage from './NotFoundPage'
 
 const genderLabel = { men: 'For him', women: 'For her', unisex: 'Unisex' } as const
+
+/** From 82% for the smallest size up to 100% for the largest. */
+function bottleScale(product: Product, ml: number) {
+  const index = product.sizes.findIndex((s) => s.ml === ml)
+  const last = product.sizes.length - 1
+  return last > 0 ? 0.82 + (0.18 * index) / last : 1
+}
 
 function ProductDetail({ product }: { product: Product }) {
   const brand = product.brand
@@ -29,6 +37,7 @@ function ProductDetail({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
   const addItem = useCartStore((state) => state.addItem)
+  const showCart = useCartDrawer((state) => state.show)
   const size = product.sizes.find((s) => s.ml === ml) ?? product.sizes[0]
   const { data: related = [] } = useRelatedProducts(product)
 
@@ -101,7 +110,9 @@ function ProductDetail({ product }: { product: Product }) {
             sizes="(min-width: 1024px) 420px, 80vw"
             alt={`${brand.name} ${product.name} ${product.concentration} bottle`}
             fetchPriority="high"
-            className="mx-auto aspect-square w-full max-w-md object-contain"
+            className="mx-auto aspect-square w-full max-w-md object-contain transition-transform duration-(--motion-base)"
+            // The bottle grows and shrinks with the chosen size.
+            style={{ transform: `scale(${bottleScale(product, size.ml)})` }}
           />
         </div>
 
@@ -122,8 +133,10 @@ function ProductDetail({ product }: { product: Product }) {
 
           <p className="mt-6 text-3xl font-semibold" aria-live="polite">
             <span className="sr-only">Price: </span>
-            {formatPrice(size.price)}
-            <span className="ml-2 text-base font-normal text-neutral-600">for {size.ml} ml</span>
+            <span key={size.ml} className="inline-block animate-fade-up">
+              {formatPrice(size.price)}
+              <span className="ml-2 text-base font-normal text-neutral-600">for {size.ml} ml</span>
+            </span>
           </p>
 
           <p className="mt-6 leading-relaxed text-neutral-800">{product.description}</p>
@@ -154,6 +167,7 @@ function ProductDetail({ product }: { product: Product }) {
               onClick={() => {
                 addItem(product.id, ml, quantity)
                 setAdded(true)
+                showCart()
               }}
             >
               <ShoppingBag size={18} aria-hidden="true" />
