@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { ChevronDown, SearchX, SlidersHorizontal, Search } from 'lucide-react'
 import { ActiveFilters } from '@/components/collection/ActiveFilters'
 import { FilterPanel } from '@/components/collection/FilterPanel'
+import { AnimatedList } from '@/components/motion/AnimatedList'
 import { ProductCard } from '@/components/product/ProductCard'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -12,6 +13,7 @@ import { useBrands, useProducts } from '@/hooks/useCatalog'
 import { useCatalogFilters } from '@/hooks/useCatalogFilters'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { countActiveFilters, SORT_OPTIONS, type SortKey } from '@/lib/catalog'
+import { enterDelay } from '@/lib/motion'
 
 export default function CollectionPage() {
   const { filters: urlFilters, update, reset } = useCatalogFilters()
@@ -147,13 +149,19 @@ export default function CollectionPage() {
               <ProductGridSkeleton />
             </div>
           ) : items.length > 0 ? (
-            <ul className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
-              {items.map((p) => (
-                <li key={p.id} className="flex">
+            <AnimatedList
+              items={items}
+              itemKey={(p) => p.id}
+              className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3"
+              itemClassName="flex"
+            >
+              {(p, i) => (
+                // CSS entrance: cards never wait for the animation library to appear.
+                <div className="flex w-full animate-fade-up" style={enterDelay(i)}>
                   <ProductCard product={p} />
-                </li>
-              ))}
-            </ul>
+                </div>
+              )}
+            </AnimatedList>
           ) : (
             <div className="mt-6 rounded-2xl border border-dashed border-gold-700/50 px-6 py-16 text-center">
               <SearchX size={40} aria-hidden="true" className="mx-auto text-gold-700" />
