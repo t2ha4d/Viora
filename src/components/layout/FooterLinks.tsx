@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { useBrands } from '@/hooks/useCatalog'
-import { cn } from '@/lib/cn'
 
 export const linkClass = 'text-gold-100 transition-colors hover:text-gold-500'
 
@@ -8,21 +7,17 @@ function Column({
   id,
   title,
   links,
-  className,
-  listClassName,
 }: {
   id: string
   title: string
   links: { to: string; label: string }[]
-  className?: string
-  listClassName?: string
 }) {
   return (
-    <section aria-labelledby={id} className={className}>
+    <section aria-labelledby={id}>
       <h3 id={id} className="font-accent text-base text-gold-500">
         {title}
       </h3>
-      <ul className={cn('mt-2 text-sm leading-7', listClassName)}>
+      <ul className="mt-2 text-sm leading-7">
         {links.map((link) => (
           <li key={link.label}>
             <Link className={linkClass} to={link.to}>
@@ -53,11 +48,8 @@ export function FooterColumns() {
       <Column
         id="footer-brands"
         title="Brands"
-        // Two columns, so the footer stays short. On phones it moves below Shop and Account.
-        className="max-sm:order-1 max-sm:col-span-2"
-        listClassName="grid grid-cols-2 gap-x-4"
         links={[
-          ...brands.slice(0, 5).map((b) => ({ to: `/collection?brand=${b.id}`, label: b.name })),
+          ...brands.slice(0, 3).map((b) => ({ to: `/collection?brand=${b.id}`, label: b.name })),
           { to: '/brands', label: 'All brands' },
         ]}
       />
