@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 import { useCartDrawer } from '@/store/cartDrawerStore'
+import { BackToTop } from './BackToTop'
 import { Footer } from './Footer'
 import { Header } from './Header'
 
@@ -36,6 +37,7 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <BackToTop />
       {drawerRequested && (
         <Suspense fallback={null}>
           <CartDrawer />
