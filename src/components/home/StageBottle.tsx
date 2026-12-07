@@ -1,24 +1,16 @@
 import { cn } from '@/lib/cn'
 import { STAGES } from './featured'
+import { VioraBottle } from './VioraBottle'
 
 const base = 'w-auto drop-shadow-[0_24px_30px_rgb(0_0_0/0.35)]'
 
-export function BottleImage({
-  stage = 0,
-  hero = false,
-  className,
-}: {
-  stage?: number
-  /** Marks the bottle the opening spray comes from. */
-  hero?: boolean
-  className?: string
-}) {
+/** A perfume of one scent family, as pictured in that family's stage. */
+export function BottleImage({ stage, className }: { stage: number; className?: string }) {
   return (
     <img
-      data-hero-bottle={hero || undefined}
       src={STAGES[stage].image}
       alt={STAGES[stage].imageAlt}
-      fetchPriority={stage === 0 ? 'high' : 'low'}
+      loading="lazy"
       decoding="async"
       className={cn(base, className)}
     />
@@ -26,21 +18,35 @@ export function BottleImage({
 }
 
 /**
- * The bottle on the pinned stage. All three are stacked; changing stage turns the old one
- * edge-on, then the new one turns to face us, so it reads as one spin that swaps the bottle.
+ * The bottle on the pinned stage. All are stacked; a change turns the old one edge-on, then the new
+ * one turns to face us, so it reads as one spin that swaps the bottle. The Viora bottle leads until
+ * it reaches the story, where the families' own perfumes take over.
  */
-export function FlipBottle({ stage, className }: { stage: number; className?: string }) {
+export function FlipBottle({
+  stage,
+  inStory,
+  className,
+}: {
+  stage: number
+  inStory: boolean
+  className?: string
+}) {
+  const front = inStory ? stage + 1 : 0
+  const side = (i: number) => (i === front ? 'front' : i < front ? 'turned-away' : 'waiting')
+
   return (
     <div className="grid place-items-center [perspective:1000px]">
+      <div data-side={side(0)} className="flip-bottle col-start-1 row-start-1">
+        <VioraBottle alt={front === 0 ? undefined : ''} className={className} />
+      </div>
       {STAGES.map((s, i) => (
         <img
           key={s.id}
-          data-hero-bottle={i === 0 || undefined}
           src={s.image}
-          alt={i === stage ? s.imageAlt : ''}
-          fetchPriority={i === 0 ? 'high' : 'low'}
+          alt={front === i + 1 ? s.imageAlt : ''}
+          fetchPriority="low"
           decoding="async"
-          data-side={i === stage ? 'front' : i < stage ? 'turned-away' : 'waiting'}
+          data-side={side(i + 1)}
           className={cn('flip-bottle col-start-1 row-start-1', base, className)}
         />
       ))}

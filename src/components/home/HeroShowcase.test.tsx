@@ -20,7 +20,8 @@ describe('HeroShowcase without motion', () => {
         screen.getByRole('link', { name: new RegExp(`Shop ${family} scents`, 'i') }),
       ).toHaveAttribute('href', `/collection?family=${family.toLowerCase()}`)
     }
-    expect(screen.getAllByRole('img', { name: /bottle/i })).toHaveLength(3)
+    // The house bottle in the hero, then one perfume per family.
+    expect(screen.getAllByRole('img', { name: /bottle/i })).toHaveLength(4)
     expect(screen.queryByTestId('travelling-bottle')).not.toBeInTheDocument()
   })
 })

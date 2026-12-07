@@ -5,7 +5,8 @@ import { GoldBackdrop } from '@/components/ui/GoldBackdrop'
 import { cn } from '@/lib/cn'
 import { HeroText } from './HeroText'
 import { SprayBurst } from './SprayBurst'
-import { BottleImage, BottleShadow } from './StageBottle'
+import { BottleShadow } from './StageBottle'
+import { VioraBottle } from './VioraBottle'
 
 // Downloaded only when someone asks for it.
 const ScentQuiz = lazy(() =>
@@ -37,10 +38,9 @@ export function Hero({ ref, bottleTravels, intro, spraying, onSprayDone }: HeroP
           {!bottleTravels && (
             <div className="relative">
               <div className="float-bottle">
-                <BottleImage
-                  hero
+                <VioraBottle
                   className={cn(
-                    'h-[34svh] min-h-52 lg:h-[min(24.5rem,56svh)]',
+                    'h-[36svh] min-h-56 lg:h-[min(27rem,60svh)]',
                     intro && 'spray-press',
                   )}
                 />

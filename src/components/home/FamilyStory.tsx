@@ -160,7 +160,7 @@ export function PinnedFamilyStory({
             {/* Soft plinth under the bottle, which rests in the centre of this panel. */}
             <div
               aria-hidden="true"
-              className="absolute left-1/2 top-[calc(50%+min(24.5rem,56svh)*0.39)] h-10 w-64 -translate-x-1/2 rounded-[50%] bg-night-900/35 blur-xl"
+              className="absolute left-1/2 top-[calc(50%+min(27rem,60svh)*0.42)] h-10 w-64 -translate-x-1/2 rounded-[50%] bg-night-900/35 blur-xl"
             />
           </div>
         </Container>
@@ -190,8 +190,7 @@ export function StackedFamilyStory({ products }: StoryProps) {
                     <p className={cn('text-sm', themes[i].muted)}>{stage.mood}</p>
                     <h3 className="my-1 text-4xl">{stage.family}</h3>
                   </div>
-                  {/* The first bottle is already the hero image. */}
-                  {i > 0 && <BottleImage stage={i} className="h-32 shrink-0" />}
+                  <BottleImage stage={i} className="h-32 shrink-0" />
                 </div>
                 <p className="mt-2">{stage.text}</p>
                 <div className="mt-3">

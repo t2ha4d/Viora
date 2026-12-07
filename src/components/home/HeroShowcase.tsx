@@ -1,4 +1,4 @@
-import { useScroll, useSpring, useTransform } from 'motion/react'
+import { useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useRef, useState } from 'react'
 import { Container } from '@/components/ui/Container'
@@ -24,6 +24,9 @@ export function HeroShowcase() {
 
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
   const progress = useSpring(scrollYProgress, SCROLL_SPRING)
+  // True once the bottle has all but landed in the story.
+  const [inStory, setInStory] = useState(false)
+  useMotionValueEvent(progress, 'change', (value) => setInStory(value > 0.85))
   // The bottle's box is half the container wide, so 100% moves it from the left half to the right.
   const x = useTransform(progress, [0, 1], ['0%', '100%'])
   const rotate = useTransform(progress, [0, 1], [-9, 0])
@@ -64,12 +67,12 @@ export function HeroShowcase() {
                     className={spray.intro ? 'spray-press' : undefined}
                   >
                     <div className="float-bottle">
-                      <FlipBottle stage={step} className="h-[min(24.5rem,56svh)]" />
+                      <FlipBottle stage={step} inStory={inStory} className="h-[min(27rem,60svh)]" />
                     </div>
                   </m.div>
                   <m.div
                     style={{ opacity: shadow }}
-                    className="absolute left-1/2 top-[calc(50%+min(24.5rem,56svh)*0.53)] w-60 -translate-x-1/2"
+                    className="absolute left-1/2 top-[calc(50%+min(27rem,60svh)*0.53)] w-60 -translate-x-1/2"
                   >
                     <BottleShadow />
                   </m.div>

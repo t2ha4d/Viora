@@ -30,14 +30,26 @@ await sharp('assets-src/home/floral-gold.png')
   .webp({ quality: 85 })
   .toFile('src/assets/home/floral-gold.webp')
 
-// Home stage bottles, trimmed so they can be positioned precisely. The first one is also the hero
-// bottle: an uncapped cut-out (hero-bottle-open.png) or a sharper capped one (hero-bottle.png) in
-// assets-src/home/ takes priority over the catalogue image.
-const heroSource =
-  ['assets-src/home/hero-bottle-open.png', 'assets-src/home/hero-bottle.png'].find(existsSync) ??
-  'assets-src/products/chanel-gabrielle-edp.png'
+// The Viora bottle in the hero, from the cut-out made by scripts/cut-out-viora.mjs.
+for (const width of [280, 540]) {
+  const bottle = sharp('assets-src/home/viora-bottle-full.png').resize({ width })
+  await bottle
+    .clone()
+    .avif({ quality: 62, effort: 6 })
+    .toFile(`src/assets/home/viora-full-${width}.avif`)
+  await bottle
+    .clone()
+    .webp({ quality: 84, alphaQuality: 90 })
+    .toFile(`src/assets/home/viora-full-${width}.webp`)
+}
+
+// Family stage bottles, trimmed so they can be positioned precisely. For the first one, a sharper
+// cut-out (assets-src/home/hero-bottle.png) takes priority over the catalogue image.
+const floralSource = existsSync('assets-src/home/hero-bottle.png')
+  ? 'assets-src/home/hero-bottle.png'
+  : 'assets-src/products/chanel-gabrielle-edp.png'
 const stageBottles = {
-  'hero-bottle': heroSource,
+  'bottle-floral': floralSource,
   'bottle-woody': 'assets-src/products/chanel-bleu-de-chanel-parfum.png',
   'bottle-oriental': 'assets-src/products/chanel-coco-mademoiselle-intense-edp.png',
 }

@@ -1,5 +1,5 @@
 import oriental from '@/assets/home/bottle-oriental.webp'
-import floral from '@/assets/home/hero-bottle.webp'
+import floral from '@/assets/home/bottle-floral.webp'
 import woody from '@/assets/home/bottle-woody.webp'
 
 /** Desktop with enough height, and no request for reduced motion. */
