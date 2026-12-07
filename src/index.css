@@ -1,0 +1,600 @@
+@import 'tailwindcss';
+@import '@fontsource/poiret-one/latin-400.css';
+@import '@fontsource/abril-fatface/latin-400.css';
+
+/* Urbanist, latin subset only (the UI is English), so no unused script files are shipped. */
+@font-face {
+  font-family: 'Urbanist Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../node_modules/@fontsource-variable/urbanist/files/urbanist-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Viora design tokens. Gold + deep navy come from the original brand. */
+@theme {
+  --color-gold-100: #f6edd6;
+  --color-gold-300: #e7d19f;
+  --color-gold-500: #d7b870;
+  --color-gold-700: #907841;
+  --color-gold-800: #7a6232; /* 5.8:1 on white, safe for body-size text */
+  --color-gold-900: #554318;
+  --color-night-900: #04091e;
+  --color-night-800: #0b1230;
+  --color-ivory: #fbf8f1;
+
+  --font-display: 'Poiret One', 'Urbanist Variable', system-ui, sans-serif;
+  --font-accent: 'Abril Fatface', Georgia, serif;
+  --font-sans: 'Urbanist Variable', system-ui, sans-serif;
+
+  /* Timing comes from src/lib/motion.ts. */
+  --default-transition-duration: var(--motion-fast);
+  --default-transition-timing-function: var(--motion-ease);
+}
+
+@layer base {
+  /* Space taken by the floating header, including the gap above and below it. */
+  :root {
+    --header-h: 4.75rem;
+  }
+  @media (width >= 40rem) {
+    :root {
+      --header-h: 5.5rem;
+    }
+  }
+  html {
+    scroll-behavior: smooth;
+    /* Anchors and focused elements stop below the floating header. */
+    scroll-padding-top: var(--header-h);
+  }
+  body {
+    @apply bg-ivory font-sans text-night-900 antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold-700;
+  }
+  .on-dark :focus-visible {
+    @apply outline-gold-300;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@theme {
+  --animate-fade-up: fade-up var(--motion-slow) var(--motion-ease) both;
+  /* Movement only: safe for the largest element on a page, which must not start invisible. */
+  --animate-rise: rise var(--motion-slow) var(--motion-ease) both;
+  --animate-fade-in: fade-in var(--motion-base) var(--motion-ease) both;
+  --animate-pop: pop var(--motion-base) var(--motion-ease);
+  @keyframes rise {
+    from {
+      transform: translateY(18px);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop {
+    40% {
+      transform: scale(1.35);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Form controls in the Viora style. They stay native inputs, so keyboard and screen reader
+   behaviour comes from the browser. */
+@layer components {
+  .control {
+    appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    margin: 0;
+    border: 1.5px solid var(--color-gold-700);
+    background: #fff center / 0.875rem no-repeat;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-fast) var(--motion-ease),
+      border-color var(--motion-fast) var(--motion-ease),
+      box-shadow var(--motion-fast) var(--motion-ease);
+  }
+  .control[type='checkbox'] {
+    border-radius: 0.375rem;
+  }
+  .control[type='radio'] {
+    border-radius: 9999px;
+  }
+  .control:hover {
+    box-shadow: 0 0 0 4px rgb(215 184 112 / 0.28);
+  }
+  .control:checked {
+    border-color: var(--color-night-900);
+    background-color: var(--color-night-900);
+  }
+  .control[type='checkbox']:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e7d19f' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+  .control[type='radio']:checked {
+    background-image: radial-gradient(circle, var(--color-gold-300) 45%, transparent 52%);
+  }
+  .control[aria-invalid='true'] {
+    border-color: var(--color-red-700);
+  }
+  /* On navy, a navy tick box would vanish, so the colours swap. */
+  .on-dark .control:checked {
+    border-color: var(--color-gold-300);
+    background-color: var(--color-gold-500);
+  }
+  .on-dark .control[type='checkbox']:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2304091e' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+
+  /* High contrast modes drop custom backgrounds, so hand the drawing back to the browser. */
+  @media (forced-colors: active) {
+    .control {
+      appearance: auto;
+    }
+  }
+
+  /* --fill is the share of the track before the thumb. The input is 44px tall for fingers. */
+  .range {
+    appearance: none;
+    width: 100%;
+    height: 2.75rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .range:focus-visible {
+    outline: none;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 0.375rem;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      var(--color-gold-700) var(--fill),
+      var(--color-gold-300) var(--fill)
+    );
+  }
+  .range::-moz-range-track {
+    height: 0.375rem;
+    border-radius: 9999px;
+    background: var(--color-gold-300);
+  }
+  .range::-moz-range-progress {
+    height: 0.375rem;
+    border-radius: 9999px;
+    background: var(--color-gold-700);
+  }
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: -0.5rem;
+    border: 3px solid var(--color-night-900);
+    border-radius: 9999px;
+    background: var(--color-gold-300);
+    box-shadow: 0 2px 8px rgb(4 9 30 / 0.25);
+  }
+  .range::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1.375rem;
+    height: 1.375rem;
+    border: 3px solid var(--color-night-900);
+    border-radius: 9999px;
+    background: var(--color-gold-300);
+    box-shadow: 0 2px 8px rgb(4 9 30 / 0.25);
+  }
+  .range:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--color-gold-700);
+    outline-offset: 3px;
+  }
+  .range:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--color-gold-700);
+    outline-offset: 3px;
+  }
+
+  /* The clear button inside search fields. */
+  input[type='search']::-webkit-search-cancel-button {
+    appearance: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    cursor: pointer;
+    background: var(--color-gold-800);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+}
+
+/* Page cross-fade (see src/lib/viewTransitions.ts). The header stays put. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-base);
+  animation-timing-function: var(--motion-ease);
+}
+
+/*
+ * The footer content slides into place as it is uncovered. Pure CSS, so no JavaScript on first
+ * load; browsers without scroll timelines show it still. The shift stays below the footer's top
+ * padding (3.5rem), so a half-visible footer never has cut-off headings.
+ */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .footer-reveal {
+      animation: footer-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry;
+    }
+  }
+}
+
+@keyframes footer-reveal {
+  from {
+    transform: translateY(-3rem);
+  }
+}
+
+/* Scroll reveal (see src/components/motion/Reveal.tsx). */
+[data-reveal] {
+  transition-property: opacity, translate, box-shadow;
+  transition-duration: var(--motion-slow), var(--motion-slow), var(--motion-fast);
+  transition-timing-function: var(--motion-ease);
+  transition-delay: var(--reveal-delay), var(--reveal-delay), 0s;
+}
+
+[data-reveal='hidden'] {
+  opacity: 0;
+  translate: 0 var(--motion-distance);
+}
+
+/* Bottle swap on the family stage (see src/components/home/StageBottle.tsx). */
+.flip-bottle {
+  transition:
+    transform var(--motion-fast) ease-in,
+    opacity 0s linear var(--motion-fast);
+}
+
+.flip-bottle[data-side='front'] {
+  transition:
+    transform var(--motion-base) var(--motion-ease) var(--motion-fast),
+    opacity 0s linear var(--motion-fast);
+}
+
+.flip-bottle[data-side='turned-away'] {
+  opacity: 0;
+  transform: rotateY(90deg);
+}
+
+.flip-bottle[data-side='waiting'] {
+  opacity: 0;
+  transform: rotateY(-90deg);
+}
+
+/* Hero text typing itself in: each letter or word simply switches on at its turn. */
+.typed {
+  animation: typed 60ms linear both;
+}
+
+@keyframes typed {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The hero bottle drifts up and down, and its shadow tightens as it rises. It uses its own
+   element so it never fights the scroll movement or the spray. Still with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .float-bottle {
+    animation: float-bottle 5.5s ease-in-out infinite;
+  }
+  .float-shadow {
+    animation: float-shadow 5.5s ease-in-out infinite;
+  }
+}
+
+@keyframes float-bottle {
+  50% {
+    translate: 0 -16px;
+  }
+}
+
+@keyframes float-shadow {
+  50% {
+    opacity: 0.5;
+    scale: 0.78 1;
+  }
+}
+
+/* The moving scene behind the hero and the account forms (GoldBackdrop). */
+.gold-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.gold-backdrop > span {
+  position: absolute;
+  display: block;
+}
+
+.gold-glow {
+  width: 90vmax;
+  height: 90vmax;
+  border-radius: 50%;
+}
+
+.gold-glow-warm {
+  top: -45vmax;
+  left: -30vmax;
+  background: radial-gradient(closest-side, rgb(215 184 112 / 0.42), transparent);
+}
+
+.gold-glow-blue {
+  right: -40vmax;
+  bottom: -40vmax;
+  background: radial-gradient(closest-side, rgb(58 78 170 / 0.55), transparent);
+}
+
+.gold-glow-amber {
+  top: 20%;
+  left: 25%;
+  width: 60vmax;
+  height: 60vmax;
+  background: radial-gradient(closest-side, rgb(144 120 65 / 0.4), transparent);
+}
+
+.gold-beam {
+  top: -50%;
+  left: 20%;
+  width: 28vmax;
+  height: 200%;
+  rotate: 28deg;
+  background: linear-gradient(90deg, transparent, rgb(231 209 159 / 0.09), transparent);
+}
+
+/* Gold specks on a repeating tile; rising by exactly one tile makes the loop seamless. */
+.gold-dust {
+  inset: 0 0 -320px;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1.5px 1.5px at 40px 60px, rgb(231 209 159) 50%, transparent),
+    radial-gradient(1px 1px at 180px 200px, rgb(231 209 159 / 0.8) 50%, transparent),
+    radial-gradient(2px 2px at 260px 90px, rgb(246 237 214 / 0.7) 50%, transparent),
+    radial-gradient(1px 1px at 110px 280px, rgb(231 209 159 / 0.7) 50%, transparent);
+  background-size: 320px 320px;
+}
+
+.gold-dust-near {
+  opacity: 0.35;
+  translate: 130px 0;
+  scale: 1.35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gold-glow-warm {
+    animation: drift-a 17s ease-in-out infinite alternate;
+  }
+  .gold-glow-blue {
+    animation: drift-b 21s ease-in-out infinite alternate;
+  }
+  .gold-glow-amber {
+    animation: drift-c 13s ease-in-out infinite alternate;
+  }
+  .gold-beam {
+    animation: sweep 15s ease-in-out infinite alternate;
+  }
+  .gold-dust {
+    animation: rise-dust 26s linear infinite;
+  }
+  .gold-dust-near {
+    animation-duration: 17s;
+  }
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate(28vmax, 18vmax) scale(1.15);
+  }
+}
+
+@keyframes drift-b {
+  to {
+    transform: translate(-26vmax, -16vmax) scale(0.85);
+  }
+}
+
+@keyframes drift-c {
+  to {
+    transform: translate(-18vmax, 14vmax) scale(1.3);
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-30vmax);
+  }
+  to {
+    transform: translateX(40vmax);
+  }
+}
+
+@keyframes rise-dust {
+  to {
+    transform: translateY(-320px);
+  }
+}
+
+/* Moving between the quiz questions. */
+.quiz-forward {
+  animation: quiz-forward var(--motion-base) var(--motion-ease) both;
+}
+
+.quiz-back {
+  animation: quiz-back var(--motion-base) var(--motion-ease) both;
+}
+
+@keyframes quiz-forward {
+  from {
+    opacity: 0;
+    translate: 28px 0;
+  }
+}
+
+@keyframes quiz-back {
+  from {
+    opacity: 0;
+    translate: -28px 0;
+  }
+}
+
+/* The small dip of a pressed atomiser. */
+.spray-press {
+  animation: spray-press var(--motion-base) var(--motion-ease);
+}
+
+/* The cap, raised clear of the atomiser while the bottle sprays, then lowered onto it. */
+.viora {
+  --cap-raised: -18%;
+}
+
+@media (width >= 64rem) {
+  .viora {
+    --cap-raised: -22%;
+  }
+}
+
+.cap-raised {
+  transform: translateY(var(--cap-raised));
+}
+
+.cap-close {
+  animation: cap-close 0.75s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+
+@keyframes cap-close {
+  from {
+    transform: translateY(var(--cap-raised));
+  }
+  86% {
+    transform: translateY(0.7%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* The float begins once the opening is over. */
+.float-after-intro {
+  animation-delay: 2.3s;
+}
+
+@keyframes spray-press {
+  35% {
+    translate: 0 6px;
+  }
+}
+
+/* New arrivals runway. Position on the arc is written by lib/runway; this is the close-up. Every
+   moving part uses transform or opacity only. */
+/* Each card gets its own layer, so moving it along the arc repaints nothing. */
+@media (prefers-reduced-motion: no-preference) {
+  .runway-stage {
+    will-change: transform, opacity;
+  }
+}
+
+.runway-stage:hover,
+.runway-stage:focus-within {
+  position: relative;
+  z-index: 1;
+  opacity: 1 !important;
+}
+
+.runway-card:has(a:focus-visible) {
+  outline: 2px solid var(--color-gold-800);
+  outline-offset: 3px;
+}
+
+.runway-glow {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--scent) 55%, transparent),
+    transparent
+  );
+  opacity: 0;
+}
+
+.runway-notes {
+  opacity: 0;
+}
+
+.runway-card:hover :is(.runway-glow, .runway-notes),
+.runway-card:focus-within :is(.runway-glow, .runway-notes) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .runway-card {
+    transform: perspective(60rem) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform var(--motion-fast) var(--motion-ease);
+  }
+
+  .runway-glow,
+  .runway-bottle,
+  .runway-notes {
+    transition:
+      transform var(--motion-base) var(--motion-ease),
+      opacity var(--motion-base) var(--motion-ease);
+  }
+
+  .runway-notes {
+    transform: translateY(0.5rem);
+  }
+
+  .runway-card:hover .runway-notes,
+  .runway-card:focus-within .runway-notes {
+    transform: none;
+  }
+
+  /* The bottle lifts out over the top edge of its card. */
+  .runway-card:hover .runway-bottle,
+  .runway-card:focus-within .runway-bottle {
+    transform: translateY(-1.75rem) scale(1.1);
+  }
+
+  .runway-card:hover .runway-bottle-flat,
+  .runway-card:focus-within .runway-bottle-flat {
+    transform: scale(1.04);
+  }
+}
