@@ -152,3 +152,26 @@
   opacity: 0;
   translate: 0 var(--motion-distance);
 }
+
+/* Bottle swap on the family stage (see src/components/home/StageBottle.tsx). */
+.flip-bottle {
+  transition:
+    transform var(--motion-fast) ease-in,
+    opacity 0s linear var(--motion-fast);
+}
+
+.flip-bottle[data-side='front'] {
+  transition:
+    transform var(--motion-base) var(--motion-ease) var(--motion-fast),
+    opacity 0s linear var(--motion-fast);
+}
+
+.flip-bottle[data-side='turned-away'] {
+  opacity: 0;
+  transform: rotateY(90deg);
+}
+
+.flip-bottle[data-side='waiting'] {
+  opacity: 0;
+  transform: rotateY(-90deg);
+}

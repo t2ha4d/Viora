@@ -1,23 +1,24 @@
 import { useScroll, useSpring, useTransform } from 'motion/react'
 import * as m from 'motion/react-m'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Container } from '@/components/ui/Container'
-import { useProduct } from '@/hooks/useCatalog'
+import { useProducts } from '@/hooks/useCatalog'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { SCROLL_SPRING } from '@/lib/motion'
-import { BottleImage } from './BottleImage'
-import { CINEMATIC_QUERY, FEATURED } from './featured'
+import { PinnedFamilyStory, StackedFamilyStory } from './FamilyStory'
+import { CINEMATIC_QUERY } from './featured'
 import { Hero } from './Hero'
-import { PinnedNotesStory, StackedNotesStory } from './NotesStory'
+import { FlipBottle } from './StageBottle'
 
 /**
- * Hero plus the featured perfume's story. On large screens one bottle stays on screen and
- * travels from the hero into the story as the page scrolls (transform only, no layout work).
+ * Hero plus the scent families. On large screens one bottle stays on screen, travels from the
+ * hero into the story as the page scrolls, and turns into another perfume at each stage.
  */
 export function HeroShowcase() {
   const cinematic = useMediaQuery(CINEMATIC_QUERY)
-  const { data: product } = useProduct(FEATURED.slug)
+  const { data: products } = useProducts()
   const heroRef = useRef<HTMLElement>(null)
+  const [step, setStep] = useState(0)
 
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
   const progress = useSpring(scrollYProgress, SCROLL_SPRING)
@@ -29,11 +30,11 @@ export function HeroShowcase() {
   return (
     <div className="relative">
       <Hero ref={heroRef} bottleTravels={cinematic} />
-      {product &&
+      {products &&
         (cinematic ? (
-          <PinnedNotesStory product={product} />
+          <PinnedFamilyStory products={products} step={step} onStepChange={setStep} />
         ) : (
-          <StackedNotesStory product={product} />
+          <StackedFamilyStory products={products} />
         ))}
 
       {cinematic && (
@@ -47,7 +48,7 @@ export function HeroShowcase() {
                   style={{ x }}
                 >
                   <m.div style={{ rotate, scale }}>
-                    <BottleImage className="h-[min(24.5rem,56svh)]" />
+                    <FlipBottle stage={step} className="h-[min(24.5rem,56svh)]" />
                   </m.div>
                 </m.div>
               </div>

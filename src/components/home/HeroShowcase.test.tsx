@@ -6,7 +6,7 @@ import { HeroShowcase } from './HeroShowcase'
 
 // jsdom has no matchMedia, which is also the reduced-motion / small-screen path.
 describe('HeroShowcase without motion', () => {
-  it('shows one static bottle and all three stages of the featured perfume', async () => {
+  it('shows every scent family with a link to its filtered collection', async () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter>
@@ -14,13 +14,13 @@ describe('HeroShowcase without motion', () => {
         </MemoryRouter>
       </QueryClientProvider>,
     )
-    for (const title of ['Opening', 'Heart', 'Trail'])
-      expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument()
-    expect(screen.getAllByRole('img', { name: /Gabrielle/ })).toHaveLength(1)
+    for (const family of ['Floral', 'Woody', 'Oriental']) {
+      expect(await screen.findByRole('heading', { name: family })).toBeInTheDocument()
+      expect(
+        screen.getByRole('link', { name: new RegExp(`Shop ${family} scents`, 'i') }),
+      ).toHaveAttribute('href', `/collection?family=${family.toLowerCase()}`)
+    }
+    expect(screen.getAllByRole('img', { name: /bottle/i })).toHaveLength(3)
     expect(screen.queryByTestId('travelling-bottle')).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Discover Gabrielle Essence' })).toHaveAttribute(
-      'href',
-      '/product/chanel-gabrielle-edp',
-    )
   })
 })

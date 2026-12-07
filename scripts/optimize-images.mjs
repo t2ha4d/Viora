@@ -30,19 +30,27 @@ await sharp('assets-src/home/floral-gold.png')
   .webp({ quality: 85 })
   .toFile('src/assets/home/floral-gold.webp')
 
-// Home hero bottle, trimmed so it can be positioned precisely. A higher-resolution cut-out of the
-// same perfume at assets-src/home/hero-bottle.png takes priority over the catalogue image.
-const heroBottle = existsSync('assets-src/home/hero-bottle.png')
-  ? 'assets-src/home/hero-bottle.png'
-  : 'assets-src/products/chanel-gabrielle-edp.png'
-const trimmed = await sharp(heroBottle).trim().toBuffer()
-await sharp(trimmed)
-  .resize({ height: 1000, withoutEnlargement: true })
-  .webp({ quality: 86, alphaQuality: 100 })
-  .toFile('src/assets/home/hero-bottle.webp')
+// Home stage bottles, trimmed so they can be positioned precisely. The first one is also the hero
+// bottle: an uncapped cut-out (hero-bottle-open.png) or a sharper capped one (hero-bottle.png) in
+// assets-src/home/ takes priority over the catalogue image.
+const heroSource =
+  ['assets-src/home/hero-bottle-open.png', 'assets-src/home/hero-bottle.png'].find(existsSync) ??
+  'assets-src/products/chanel-gabrielle-edp.png'
+const stageBottles = {
+  'hero-bottle': heroSource,
+  'bottle-woody': 'assets-src/products/chanel-bleu-de-chanel-parfum.png',
+  'bottle-oriental': 'assets-src/products/chanel-coco-mademoiselle-intense-edp.png',
+}
+for (const [name, source] of Object.entries(stageBottles)) {
+  const trimmed = await sharp(source).trim().toBuffer()
+  await sharp(trimmed)
+    .resize({ height: 1000, withoutEnlargement: true })
+    .webp({ quality: 86, alphaQuality: 100 })
+    .toFile(`src/assets/home/${name}.webp`)
+}
 
-// Optional photos behind the three fragrance stages; gradients are used while they are missing.
-for (const stage of ['opening', 'heart', 'trail']) {
+// Optional photos behind the three family stages; gradients are used while they are missing.
+for (const stage of ['floral', 'woody', 'oriental']) {
   const source = `assets-src/home/story-${stage}.jpg`
   if (!existsSync(source)) continue
   await sharp(source)

@@ -1,7 +1,7 @@
 import type { Ref } from 'react'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
-import { BottleImage } from './BottleImage'
+import { BottleImage } from './StageBottle'
 
 interface HeroProps {
   ref?: Ref<HTMLElement>
