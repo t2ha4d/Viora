@@ -1,11 +1,12 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { Layout } from '@/components/layout/Layout'
+import { withPageTransitions } from '@/lib/viewTransitions'
 
 const page = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({
   Component: (await load()).default,
 })
 
-export const router = createBrowserRouter([
+const appRouter = createBrowserRouter([
   {
     path: '/',
     Component: Layout,
@@ -21,3 +22,5 @@ export const router = createBrowserRouter([
     ],
   },
 ])
+
+export const router = withPageTransitions(appRouter)

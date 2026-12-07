@@ -107,7 +107,7 @@ export function PinnedNotesStory({ product }: { product: Product }) {
                 key={stage.id}
                 stage={stage.id}
                 className={cn(
-                  'absolute inset-0 transition-[clip-path] duration-(--motion-slow) ease-out',
+                  'absolute inset-0 transition-[clip-path] duration-(--motion-slow)',
                   i <= step ? '[clip-path:inset(0_0_0_0)]' : '[clip-path:inset(100%_0_0_0)]',
                 )}
               />

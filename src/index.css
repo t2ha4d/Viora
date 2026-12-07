@@ -100,3 +100,10 @@
     }
   }
 }
+
+/* Page cross-fade (see src/lib/viewTransitions.ts). The header stays put. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-base);
+  animation-timing-function: var(--motion-ease);
+}
