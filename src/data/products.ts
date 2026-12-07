@@ -36,7 +36,7 @@ export const catalog: CatalogProduct[] = [
   {
     id: 'p02',
     slug: 'chanel-gabrielle-edp',
-    name: 'Gabrielle',
+    name: 'Gabrielle Essence',
     brandId: 'chanel',
     gender: 'women',
     concentration: 'Eau de Parfum',

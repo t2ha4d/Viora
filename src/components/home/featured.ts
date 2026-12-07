@@ -1,7 +1,7 @@
 /** The perfume the home page tells the story of. Its bottle is src/assets/home/hero-bottle.webp. */
 export const FEATURED = {
   slug: 'chanel-gabrielle-edp',
-  imageAlt: 'A bottle of Chanel Gabrielle Eau de Parfum',
+  imageAlt: 'A bottle of Chanel Gabrielle Essence Eau de Parfum',
 }
 
 /** Desktop with enough height, and no request for reduced motion. */

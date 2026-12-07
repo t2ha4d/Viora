@@ -18,7 +18,7 @@ describe('HeroShowcase without motion', () => {
       expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument()
     expect(screen.getAllByRole('img', { name: /Gabrielle/ })).toHaveLength(1)
     expect(screen.queryByTestId('travelling-bottle')).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Discover Gabrielle' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Discover Gabrielle Essence' })).toHaveAttribute(
       'href',
       '/product/chanel-gabrielle-edp',
     )
