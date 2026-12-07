@@ -3,9 +3,19 @@ import { STAGES } from './featured'
 
 const base = 'w-auto drop-shadow-[0_24px_30px_rgb(0_0_0/0.35)]'
 
-export function BottleImage({ stage = 0, className }: { stage?: number; className?: string }) {
+export function BottleImage({
+  stage = 0,
+  hero = false,
+  className,
+}: {
+  stage?: number
+  /** Marks the bottle the opening spray comes from. */
+  hero?: boolean
+  className?: string
+}) {
   return (
     <img
+      data-hero-bottle={hero || undefined}
       src={STAGES[stage].image}
       alt={STAGES[stage].imageAlt}
       fetchPriority={stage === 0 ? 'high' : 'low'}
@@ -25,6 +35,7 @@ export function FlipBottle({ stage, className }: { stage: number; className?: st
       {STAGES.map((s, i) => (
         <img
           key={s.id}
+          data-hero-bottle={i === 0 || undefined}
           src={s.image}
           alt={i === stage ? s.imageAlt : ''}
           fetchPriority={i === 0 ? 'high' : 'low'}

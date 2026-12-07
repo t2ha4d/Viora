@@ -35,3 +35,14 @@ export function applyMotionVariables(root: HTMLElement = document.documentElemen
   root.style.setProperty('--motion-slow', `${DURATION.slow}s`)
   root.style.setProperty('--motion-distance', `${DISTANCE}px`)
 }
+
+/** The opening spray on the home page, in seconds. The whole intro ends within two seconds. */
+export const SPRAY = {
+  /** How long the nozzle keeps releasing mist. */
+  burst: 0.35,
+  /** When the last droplet has faded. */
+  total: 1.6,
+  /** When the first line of text starts to appear, and the gap between lines. */
+  textStart: 0.25,
+  textStep: 0.18,
+}

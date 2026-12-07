@@ -175,3 +175,40 @@
   opacity: 0;
   transform: rotateY(-90deg);
 }
+
+/* Hero text appearing out of the opening spray. */
+.spray-in {
+  animation: spray-in var(--motion-slow) var(--motion-ease) both;
+}
+
+@media (width >= 64rem) {
+  .spray-in {
+    animation-name: spray-in-wide;
+  }
+}
+
+@keyframes spray-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes spray-in-wide {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    translate: -28px 0;
+  }
+}
+
+/* The small dip of a pressed atomiser. */
+.spray-press {
+  animation: spray-press var(--motion-base) var(--motion-ease);
+}
+
+@keyframes spray-press {
+  35% {
+    translate: 0 6px;
+  }
+}

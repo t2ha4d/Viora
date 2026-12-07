@@ -9,6 +9,7 @@ import { PinnedFamilyStory, StackedFamilyStory } from './FamilyStory'
 import { CINEMATIC_QUERY } from './featured'
 import { Hero } from './Hero'
 import { FlipBottle } from './StageBottle'
+import { useOpeningSpray } from './useOpeningSpray'
 
 /**
  * Hero plus the scent families. On large screens one bottle stays on screen, travels from the
@@ -19,6 +20,7 @@ export function HeroShowcase() {
   const { data: products } = useProducts()
   const heroRef = useRef<HTMLElement>(null)
   const [step, setStep] = useState(0)
+  const spray = useOpeningSpray()
 
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
   const progress = useSpring(scrollYProgress, SCROLL_SPRING)
@@ -29,7 +31,13 @@ export function HeroShowcase() {
 
   return (
     <div className="relative">
-      <Hero ref={heroRef} bottleTravels={cinematic} />
+      <Hero
+        ref={heroRef}
+        bottleTravels={cinematic}
+        intro={spray.intro}
+        spraying={spray.spraying}
+        onSprayDone={spray.finish}
+      />
       {products &&
         (cinematic ? (
           <PinnedFamilyStory products={products} step={step} onStepChange={setStep} />
@@ -47,7 +55,10 @@ export function HeroShowcase() {
                   className="absolute inset-y-0 left-0 grid w-1/2 place-items-center"
                   style={{ x }}
                 >
-                  <m.div style={{ rotate, scale }}>
+                  <m.div
+                    style={{ rotate, scale }}
+                    className={spray.intro ? 'spray-press' : undefined}
+                  >
                     <FlipBottle stage={step} className="h-[min(24.5rem,56svh)]" />
                   </m.div>
                 </m.div>
