@@ -39,7 +39,9 @@ export function Header() {
   const query = new URLSearchParams(search)
   const cartCount = useCartCount()
   const { user, signOut } = useAuthStore()
-  const open = openPath === pathname
+  // Includes the query, so choosing Women or Men while on the collection also closes it.
+  const here = pathname + search
+  const open = openPath === here
 
   useEffect(() => {
     if (!open) return
@@ -162,7 +164,7 @@ export function Header() {
             aria-expanded={open}
             aria-controls="primary-nav"
             aria-label={open ? 'Close menu' : 'Open menu'}
-            onClick={() => setOpenPath(open ? null : pathname)}
+            onClick={() => setOpenPath(open ? null : here)}
           >
             {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
