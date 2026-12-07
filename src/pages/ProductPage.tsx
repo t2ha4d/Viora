@@ -5,6 +5,7 @@ import { FragranceNotes } from '@/components/product/FragranceNotes'
 import { ProductImage } from '@/components/product/ProductImage'
 import { ProductCard } from '@/components/product/ProductCard'
 import { SizeSelector } from '@/components/product/SizeSelector'
+import { Reveal } from '@/components/motion/Reveal'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -17,6 +18,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { absoluteUrl } from '@/lib/site'
 import { formatPrice } from '@/lib/format'
+import { enterDelay, staggerDelay } from '@/lib/motion'
 import { useCartDrawer } from '@/store/cartDrawerStore'
 import { useCartStore } from '@/store/cartStore'
 import type { Product } from '@/types'
@@ -104,7 +106,7 @@ function ProductDetail({ product }: { product: Product }) {
       </Container>
 
       <Container className="grid gap-10 pb-16 lg:grid-cols-2 lg:gap-16">
-        <div className="self-start overflow-hidden rounded-3xl border border-gold-300/70 bg-white p-8 sm:p-12">
+        <div className="animate-rise self-start overflow-hidden rounded-3xl border border-gold-300/70 bg-white p-8 sm:p-12">
           <ProductImage
             product={product}
             sizes="(min-width: 1024px) 420px, 80vw"
@@ -123,11 +125,11 @@ function ProductDetail({ product }: { product: Product }) {
           >
             {brand.name}
           </Link>
-          <h1 className="mt-2 text-4xl leading-tight sm:text-5xl">{product.name}</h1>
-          <p className="mt-2 text-neutral-700">
+          <h1 className="mt-2 animate-rise text-4xl leading-tight sm:text-5xl">{product.name}</h1>
+          <p className="mt-2 animate-fade-up text-neutral-700" style={enterDelay(1)}>
             {product.concentration} · {product.family} · {genderLabel[product.gender]}
           </p>
-          <div className="mt-3">
+          <div className="mt-3 animate-fade-up" style={enterDelay(2)}>
             <Rating value={product.rating} count={product.reviewCount} />
           </div>
 
@@ -139,9 +141,14 @@ function ProductDetail({ product }: { product: Product }) {
             </span>
           </p>
 
-          <p className="mt-6 leading-relaxed text-neutral-800">{product.description}</p>
+          <p
+            className="mt-6 animate-fade-up leading-relaxed text-neutral-800"
+            style={enterDelay(3)}
+          >
+            {product.description}
+          </p>
 
-          <div className="mt-8">
+          <div className="mt-8 animate-fade-up" style={enterDelay(4)}>
             <SizeSelector
               sizes={product.sizes}
               value={ml}
@@ -152,7 +159,10 @@ function ProductDetail({ product }: { product: Product }) {
             />
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div
+            className="mt-8 flex animate-fade-up flex-wrap items-center gap-4"
+            style={enterDelay(5)}
+          >
             <QuantityStepper
               value={quantity}
               label={product.name}
@@ -204,9 +214,11 @@ function ProductDetail({ product }: { product: Product }) {
               You may also like
             </h2>
             <ul className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-              {related.map((p) => (
+              {related.map((p, i) => (
                 <li key={p.id} className="flex">
-                  <ProductCard product={p} />
+                  <Reveal className="flex w-full" delay={staggerDelay(i)}>
+                    <ProductCard product={p} />
+                  </Reveal>
                 </li>
               ))}
             </ul>
