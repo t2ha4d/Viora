@@ -1,41 +1,35 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { Reveal } from '@/components/motion/Reveal'
 import { ProductCard } from '@/components/product/ProductCard'
-import { Container } from '@/components/ui/Container'
 import { ErrorMessage } from '@/components/ui/ErrorMessage'
-import { SectionHeading } from '@/components/ui/SectionHeading'
 import { ProductCardSkeleton } from '@/components/ui/Skeleton'
 import { useNewArrivals } from '@/hooks/useCatalog'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { PinnedRail, SwipeRail } from './ArrivalsRail'
+import { CINEMATIC_QUERY } from './featured'
+
+const COUNT = 6
+const item = 'flex w-[70%] shrink-0 snap-start sm:w-64 lg:w-[clamp(15rem,34svh,19rem)]'
 
 export function NewArrivals() {
-  const { data, isPending, isError, refetch } = useNewArrivals(4)
+  const cinematic = useMediaQuery(CINEMATIC_QUERY)
+  const { data, isPending, isError, refetch } = useNewArrivals(COUNT)
+  const Rail = cinematic ? PinnedRail : SwipeRail
 
   return (
-    <section aria-labelledby="new-title" className="pb-20 sm:pb-28">
-      <Container>
-        <SectionHeading
-          id="new-title"
-          title="New arrivals"
-          subtitle="The latest scents to join the collection."
-        />
-        {isError ? (
-          <ErrorMessage onRetry={() => void refetch()} />
-        ) : (
-          <ul className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4" aria-busy={isPending}>
-            {isPending
-              ? Array.from({ length: 4 }, (_, i) => (
-                  <li key={i} className="flex">
-                    <ProductCardSkeleton />
-                  </li>
-                ))
-              : data.map((p) => (
-                  <li key={p.id} className="flex">
-                    <ProductCard product={p} />
-                  </li>
-                ))}
-          </ul>
-        )}
-        <div className="mt-10 text-center">
+    <Rail
+      heading={
+        <Reveal className="text-center">
+          <h2 id="new-title" className="text-4xl sm:text-5xl">
+            New arrivals
+          </h2>
+          <p className="mt-2 text-neutral-700">The latest scents to join the collection.</p>
+        </Reveal>
+      }
+      footer={
+        <div className="text-center">
+          {isError && <ErrorMessage onRetry={() => void refetch()} />}
           <Link
             to="/collection?sort=newest"
             className="inline-flex items-center gap-2 font-semibold text-gold-800 underline-offset-4 hover:underline"
@@ -43,7 +37,19 @@ export function NewArrivals() {
             View all perfumes <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>
-      </Container>
-    </section>
+      }
+    >
+      {isPending
+        ? Array.from({ length: COUNT }, (_, i) => (
+            <li key={i} className={item}>
+              <ProductCardSkeleton />
+            </li>
+          ))
+        : data?.map((p) => (
+            <li key={p.id} className={item}>
+              <ProductCard product={p} />
+            </li>
+          ))}
+    </Rail>
   )
 }
