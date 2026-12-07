@@ -141,7 +141,7 @@ Checkout and payments, a real backend, account persistence, order history, and a
 
 ## History
 
-Viora started as a static HTML/CSS student project. The original files are preserved in git history (commit `7bdea17`), and this version was rebuilt phase by phase: audit, scaffold, design system, data model, pages, services, SEO and accessibility, performance, then tests and documentation.
+Viora started as a static HTML/CSS student project. The original files are preserved in git history (commit `8f483d1`), and this version was rebuilt phase by phase: audit, scaffold, design system, data model, pages, services, SEO and accessibility, performance, then tests and documentation.
 
 ## Author
 
