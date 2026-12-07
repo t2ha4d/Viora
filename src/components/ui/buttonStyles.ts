@@ -4,7 +4,7 @@ export type ButtonVariant = 'primary' | 'outline' | 'outline-light' | 'ghost'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-wide transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50'
+  'inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-wide transition-colors duration-(--motion-fast) disabled:pointer-events-none disabled:opacity-50'
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-gold-500 text-night-900 hover:bg-gold-300',

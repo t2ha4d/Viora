@@ -8,13 +8,13 @@ export function ProductCard({ product }: { product: Product }) {
   const fromPrice = Math.min(...product.sizes.map((s) => s.price))
 
   return (
-    <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-gold-300/70 bg-white transition-shadow duration-300 hover:shadow-xl hover:shadow-gold-500/20 focus-within:shadow-xl focus-within:shadow-gold-500/20">
+    <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-gold-300/70 bg-white transition-shadow duration-(--motion-fast) hover:shadow-xl hover:shadow-gold-500/20 focus-within:shadow-xl focus-within:shadow-gold-500/20">
       <div className="relative aspect-square overflow-hidden bg-white p-6">
         <ProductImage
           product={product}
           sizes="(min-width: 1024px) 220px, (min-width: 640px) 25vw, 30vw"
           loading="lazy"
-          className="size-full object-contain transition-transform duration-500 group-hover:scale-105"
+          className="size-full object-contain transition-transform duration-(--motion-base) group-hover:scale-105"
         />
         {product.isNew && (
           <span className="absolute left-3 top-3 rounded-full bg-night-900 px-3 py-1 text-xs font-semibold tracking-wide text-gold-300">

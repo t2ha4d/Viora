@@ -39,7 +39,7 @@ export function PinnedNotesStory({ product }: { product: Product }) {
       <div
         data-step={step}
         className={cn(
-          'sticky top-20 h-[calc(100svh-5rem)] overflow-hidden transition-colors duration-700',
+          'sticky top-20 h-[calc(100svh-5rem)] overflow-hidden transition-colors duration-(--motion-slow)',
           theme.section,
         )}
       >
@@ -59,7 +59,7 @@ export function PinnedNotesStory({ product }: { product: Product }) {
                 <path d="M3 34a29 29 0 0 1 58 0" fill="none" stroke="currentColor" opacity="0.3" />
                 <circle
                   r="3.5"
-                  className="fill-gold-700 transition-all duration-700"
+                  className="fill-gold-700 transition-all duration-(--motion-slow)"
                   style={{ cx: dots[step].cx, cy: dots[step].cy }}
                 />
               </svg>
@@ -70,7 +70,7 @@ export function PinnedNotesStory({ product }: { product: Product }) {
                 <div
                   key={stage.id}
                   className={cn(
-                    'col-start-1 row-start-1 transition duration-500',
+                    'col-start-1 row-start-1 transition duration-(--motion-base)',
                     i === step ? 'opacity-100 delay-200' : 'translate-y-4 opacity-0',
                   )}
                 >
@@ -86,7 +86,7 @@ export function PinnedNotesStory({ product }: { product: Product }) {
                 <div
                   key={stage.id}
                   className={cn(
-                    'grid grid-cols-[7rem_1fr] items-baseline rounded-lg px-4 py-2 transition-colors duration-500',
+                    'grid grid-cols-[7rem_1fr] items-baseline rounded-lg px-4 py-2 transition-colors duration-(--motion-base)',
                     i === step && theme.row,
                   )}
                 >
@@ -107,7 +107,7 @@ export function PinnedNotesStory({ product }: { product: Product }) {
                 key={stage.id}
                 stage={stage.id}
                 className={cn(
-                  'absolute inset-0 transition-[clip-path] duration-700 ease-out',
+                  'absolute inset-0 transition-[clip-path] duration-(--motion-slow) ease-out',
                   i <= step ? '[clip-path:inset(0_0_0_0)]' : '[clip-path:inset(100%_0_0_0)]',
                 )}
               />

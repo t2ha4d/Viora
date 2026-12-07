@@ -4,6 +4,7 @@ import { useRef } from 'react'
 import { Container } from '@/components/ui/Container'
 import { useProduct } from '@/hooks/useCatalog'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { SCROLL_SPRING } from '@/lib/motion'
 import { BottleImage } from './BottleImage'
 import { CINEMATIC_QUERY, FEATURED } from './featured'
 import { Hero } from './Hero'
@@ -19,7 +20,7 @@ export function HeroShowcase() {
   const heroRef = useRef<HTMLElement>(null)
 
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start 80px', 'end 80px'] })
-  const progress = useSpring(scrollYProgress, { stiffness: 220, damping: 36, restDelta: 0.001 })
+  const progress = useSpring(scrollYProgress, SCROLL_SPRING)
   // The bottle's box is half the container wide, so 100% moves it from the left half to the right.
   const x = useTransform(progress, [0, 1], ['0%', '100%'])
   const rotate = useTransform(progress, [0, 1], [-9, 0])

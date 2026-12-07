@@ -30,6 +30,10 @@
   --font-display: 'Poiret One', 'Urbanist Variable', system-ui, sans-serif;
   --font-accent: 'Abril Fatface', Georgia, serif;
   --font-sans: 'Urbanist Variable', system-ui, sans-serif;
+
+  /* Timing comes from src/lib/motion.ts. */
+  --default-transition-duration: var(--motion-fast);
+  --default-transition-timing-function: var(--motion-ease);
 }
 
 @layer base {
@@ -58,13 +62,33 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
       transition-duration: 0.01ms !important;
     }
   }
 }
 
 @theme {
-  --animate-fade-up: fade-up 0.8s ease-out both;
+  --animate-fade-up: fade-up var(--motion-slow) var(--motion-ease) both;
+  /* Movement only: safe for the largest element on a page, which must not start invisible. */
+  --animate-rise: rise var(--motion-slow) var(--motion-ease) both;
+  --animate-fade-in: fade-in var(--motion-base) var(--motion-ease) both;
+  --animate-pop: pop var(--motion-base) var(--motion-ease);
+  @keyframes rise {
+    from {
+      transform: translateY(18px);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop {
+    40% {
+      transform: scale(1.35);
+    }
+  }
   @keyframes fade-up {
     from {
       opacity: 0;

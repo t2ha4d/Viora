@@ -54,7 +54,7 @@ export function ShopByGender() {
                 loading="lazy"
                 width={500}
                 height={500}
-                className="size-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-110"
+                className="size-full object-contain mix-blend-multiply transition-transform duration-(--motion-base) group-hover:scale-110"
               />
             </div>
           </Link>
