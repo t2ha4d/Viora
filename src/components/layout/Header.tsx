@@ -57,8 +57,9 @@ export function Header() {
   return (
     // A floating glass bar. The dark tint stays at 80% or more so gold text keeps its contrast
     // even when white content scrolls underneath.
-    <header className="on-dark pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 [view-transition-name:site-header] sm:px-5">
-      <div className="pointer-events-auto relative mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-full border border-white/15 bg-night-900/80 pl-5 pr-2 shadow-lg shadow-night-900/20 backdrop-blur-xl sm:h-16 sm:pl-7 sm:pr-3">
+    <header className="on-dark pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5">
+      {/* The transition name sits here: on a parent it would stop the blur seeing the page. */}
+      <div className="pointer-events-auto relative mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-full border border-white/15 bg-night-900/80 pl-5 pr-2 shadow-lg shadow-night-900/20 backdrop-blur-xl sm:h-16 sm:pl-7 sm:pr-3 [view-transition-name:site-header]">
         <Link to="/" aria-label="Viora, home" className="shrink-0">
           <Logo className="h-10 w-auto sm:h-12" />
         </Link>
