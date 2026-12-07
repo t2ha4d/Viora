@@ -110,8 +110,8 @@ export function Footer() {
         <div className="border-t border-white/10">
           <Container className="py-6 text-xs leading-relaxed text-gold-100/80">
             <p>
-              Non-commercial demo project. Brand names and product images belong to their respective
-              owners and are used for demonstration only.
+              Non-commercial demo project. Brand names, logos and product images belong to their
+              respective owners and are used for demonstration only.
             </p>
             <p className="mt-1">
               &copy; {new Date().getFullYear()} Viora. Built by Taha Adnan Bashir Hefny.

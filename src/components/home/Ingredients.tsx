@@ -86,6 +86,10 @@ function PinnedIngredients({ ingredients }: { ingredients: Ingredient[] }) {
           aria-hidden="true"
           className="absolute inset-0 bg-linear-to-r from-night-900/90 via-night-900/55 to-transparent"
         />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-52 bg-linear-to-b from-night-900 to-transparent"
+        />
 
         <Container className="relative flex h-full flex-col justify-center pt-(--header-h)">
           <h2 id="ingredients-title" className="text-3xl text-gold-500">
