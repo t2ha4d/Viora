@@ -10,7 +10,7 @@ import { CINEMATIC_QUERY } from './featured'
 import { RunwayCard } from './RunwayCard'
 
 const COUNT = 6
-const item = 'flex w-[70%] shrink-0 snap-center sm:w-64 lg:w-[clamp(14rem,33svh,18.5rem)]'
+const item = 'flex w-[70vw] shrink-0 snap-center sm:w-64 lg:w-[clamp(14rem,33svh,18.5rem)]'
 
 export function NewArrivals() {
   const cinematic = useMediaQuery(CINEMATIC_QUERY)

@@ -167,7 +167,7 @@ export function SwipeRail({ heading, footer, children }: RailProps) {
         <ul
           ref={trackRef}
           onScroll={pose}
-          className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto px-[15%] py-8 sm:px-[calc(50%-8rem)]"
+          className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto px-[15vw] py-8 sm:px-[calc(50%-8rem)]"
         >
           {children}
         </ul>
