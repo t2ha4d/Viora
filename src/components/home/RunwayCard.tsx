@@ -61,13 +61,11 @@ export function RunwayCard({ product }: { product: Product }) {
         </span>
         <ul
           aria-label="Notes"
-          className="runway-notes absolute inset-x-2 bottom-1 flex justify-center gap-1.5"
+          className="runway-notes absolute inset-x-2 bottom-1.5 flex justify-center gap-2 text-xs font-semibold text-gold-900"
         >
-          {notes.map((note) => (
-            <li
-              key={note}
-              className="truncate rounded-full bg-night-900 px-2.5 py-1 text-xs text-gold-100"
-            >
+          {notes.map((note, i) => (
+            <li key={note} className="flex gap-2 whitespace-nowrap">
+              {i > 0 && <span aria-hidden="true">·</span>}
               {note}
             </li>
           ))}
