@@ -4,6 +4,7 @@ import { NewArrivals } from '@/components/home/NewArrivals'
 import { ShopByGender } from '@/components/home/ShopByGender'
 import { Testimonials } from '@/components/home/Testimonials'
 import { WhyViora } from '@/components/home/WhyViora'
+import { MotionProvider } from '@/components/motion/MotionProvider'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { absoluteUrl, SITE_NAME } from '@/lib/site'
@@ -26,12 +27,14 @@ export default function HomePage() {
           ],
         }}
       />
-      <HeroShowcase />
-      <BrandStrip />
-      <WhyViora />
-      <NewArrivals />
-      <ShopByGender />
-      <Testimonials />
+      <MotionProvider>
+        <HeroShowcase />
+        <BrandStrip />
+        <WhyViora />
+        <NewArrivals />
+        <ShopByGender />
+        <Testimonials />
+      </MotionProvider>
     </>
   )
 }

@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from 'react-router-dom'
-import { MotionProvider } from './components/motion/MotionProvider'
 import { router } from './router'
 
 const queryClient = new QueryClient({
@@ -12,9 +11,7 @@ const queryClient = new QueryClient({
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <MotionProvider>
-        <RouterProvider router={router} />
-      </MotionProvider>
+      <RouterProvider router={router} />
     </QueryClientProvider>
   )
 }

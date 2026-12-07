@@ -128,3 +128,16 @@
     transform: translateY(-3rem);
   }
 }
+
+/* Scroll reveal (see src/components/motion/Reveal.tsx). */
+[data-reveal] {
+  transition-property: opacity, translate, box-shadow;
+  transition-duration: var(--motion-slow), var(--motion-slow), var(--motion-fast);
+  transition-timing-function: var(--motion-ease);
+  transition-delay: var(--reveal-delay), var(--reveal-delay), 0s;
+}
+
+[data-reveal='hidden'] {
+  opacity: 0;
+  translate: 0 var(--motion-distance);
+}

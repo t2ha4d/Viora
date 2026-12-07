@@ -33,4 +33,5 @@ export function applyMotionVariables(root: HTMLElement = document.documentElemen
   root.style.setProperty('--motion-fast', `${DURATION.fast}s`)
   root.style.setProperty('--motion-base', `${DURATION.base}s`)
   root.style.setProperty('--motion-slow', `${DURATION.slow}s`)
+  root.style.setProperty('--motion-distance', `${DISTANCE}px`)
 }
