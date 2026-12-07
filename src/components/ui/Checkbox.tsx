@@ -20,7 +20,7 @@ export function Checkbox({ label, error, id, ref, ...props }: CheckboxProps) {
           type="checkbox"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="mt-0.5 size-5 shrink-0 accent-gold-700"
+          className="control mt-0.5"
           {...props}
         />
         <span>{label}</span>

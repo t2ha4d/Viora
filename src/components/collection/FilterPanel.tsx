@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { SCENT_FAMILIES, startingPrice, type CatalogFilters } from '@/lib/catalog'
 import { formatPrice } from '@/lib/format'
 import type { Brand, Gender, Product } from '@/types'
@@ -9,8 +10,9 @@ const genderOptions: { value: Gender | null; label: string }[] = [
 ]
 
 const legend = 'mb-3 font-accent text-lg text-gold-900'
-const choice = 'flex cursor-pointer items-center gap-3 py-1.5 text-sm'
-const control = 'size-5 shrink-0 accent-gold-700'
+// Rows look like the options of the drop-down list: rounded, and tinted when chosen.
+const choice =
+  '-mx-2 flex min-h-10 cursor-pointer items-center gap-3 rounded-2xl px-2 text-sm transition-colors hover:bg-gold-100/60 has-checked:bg-gold-100 has-checked:font-semibold'
 
 interface FilterPanelProps {
   /** The whole catalogue (unfiltered), used for brand counts and the price range. */
@@ -33,6 +35,7 @@ export function FilterPanel({ products, brands, filters, onChange }: FilterPanel
     })
 
   const maxPrice = filters.maxPrice ?? MAX_PRICE
+  const fill = ((maxPrice - MIN_PRICE) / (MAX_PRICE - MIN_PRICE || 1)) * 100
 
   return (
     <div className="space-y-8">
@@ -43,7 +46,7 @@ export function FilterPanel({ products, brands, filters, onChange }: FilterPanel
             <input
               type="radio"
               name="gender"
-              className={control}
+              className="control"
               checked={filters.gender === o.value}
               onChange={() => onChange({ gender: o.value })}
             />
@@ -63,7 +66,7 @@ export function FilterPanel({ products, brands, filters, onChange }: FilterPanel
               <input
                 type="radio"
                 name="family"
-                className={control}
+                className="control"
                 checked={filters.family === family}
                 onChange={() => onChange({ family })}
               />
@@ -82,7 +85,7 @@ export function FilterPanel({ products, brands, filters, onChange }: FilterPanel
             <label key={b.id} className={choice}>
               <input
                 type="checkbox"
-                className={control}
+                className="control"
                 checked={filters.brands.includes(b.id)}
                 onChange={() => toggleBrand(b.id)}
               />
@@ -109,7 +112,8 @@ export function FilterPanel({ products, brands, filters, onChange }: FilterPanel
             onChange({ maxPrice: v >= MAX_PRICE ? null : v })
           }}
           aria-valuetext={`Up to ${formatPrice(maxPrice)}`}
-          className="h-6 w-full accent-gold-700"
+          className="range"
+          style={{ '--fill': `${Math.min(Math.max(fill, 0), 100)}%` } as CSSProperties}
         />
         <p className="mt-1 text-sm text-neutral-700">
           {filters.maxPrice === null ? 'Any price' : `Up to ${formatPrice(maxPrice)}`}
