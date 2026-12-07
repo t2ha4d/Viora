@@ -9,18 +9,20 @@ function Column({
   title,
   links,
   className,
+  listClassName,
 }: {
   id: string
   title: string
   links: { to: string; label: string }[]
   className?: string
+  listClassName?: string
 }) {
   return (
-    <section aria-labelledby={id}>
+    <section aria-labelledby={id} className={className}>
       <h3 id={id} className="font-accent text-base text-gold-500">
         {title}
       </h3>
-      <ul className={cn('mt-2 text-sm leading-7', className)}>
+      <ul className={cn('mt-2 text-sm leading-7', listClassName)}>
         {links.map((link) => (
           <li key={link.label}>
             <Link className={linkClass} to={link.to}>
@@ -51,8 +53,9 @@ export function FooterColumns() {
       <Column
         id="footer-brands"
         title="Brands"
-        // Two columns, so the footer stays short.
-        className="grid grid-cols-2 gap-x-4"
+        // Two columns, so the footer stays short. On phones it moves below Shop and Account.
+        className="max-sm:order-1 max-sm:col-span-2"
+        listClassName="grid grid-cols-2 gap-x-4"
         links={[
           ...brands.slice(0, 5).map((b) => ({ to: `/collection?brand=${b.id}`, label: b.name })),
           { to: '/brands', label: 'All brands' },

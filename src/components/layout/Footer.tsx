@@ -13,9 +13,9 @@ function HomeFooter() {
       <FooterBackdrop />
       <div className="footer-reveal relative">
         <ScentFinder />
-        <Container className="grid gap-6 border-t border-white/20 py-6 sm:grid-cols-2 lg:grid-cols-[1fr_1.5fr_1fr_1.4fr]">
+        <Container className="grid grid-cols-2 gap-6 border-t border-white/20 py-6 lg:grid-cols-[1fr_1.5fr_1fr_1.4fr]">
           <FooterColumns />
-          <section aria-labelledby="footer-about">
+          <section aria-labelledby="footer-about" className="max-sm:order-2 max-sm:col-span-2">
             <h3 id="footer-about" className="font-accent text-base text-gold-500">
               About this project
             </h3>
@@ -37,8 +37,8 @@ function HomeFooter() {
 function CompactFooter() {
   return (
     <footer className="on-dark relative z-20 bg-night-900 text-gold-100">
-      <Container className="grid gap-6 py-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.5fr_1fr]">
-        <div>
+      <Container className="grid grid-cols-2 gap-6 py-8 lg:grid-cols-[1.4fr_1fr_1.5fr_1fr]">
+        <div className="max-sm:col-span-2">
           <Link to="/" aria-label="Viora, home" className="inline-block">
             <Logo className="h-14 w-auto" />
           </Link>
