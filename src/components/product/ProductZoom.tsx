@@ -24,7 +24,16 @@ function pointIn(element: Element, clientX: number, clientY: number): Point {
  * Magnifies its content around the pointer: by hovering with a mouse, by tapping (then dragging)
  * on touch screens, and with Enter and the arrow keys.
  */
-export function ProductZoom({ children, className }: { children: ReactNode; className?: string }) {
+export function ProductZoom({
+  children,
+  className,
+  layerClassName,
+}: {
+  children: ReactNode
+  className?: string
+  /** For effects that must sit on the magnified layer itself, such as blend modes. */
+  layerClassName?: string
+}) {
   const [zoomed, setZoomed] = useState(false)
   const [point, setPoint] = useState(centre)
 
@@ -56,7 +65,7 @@ export function ProductZoom({ children, className }: { children: ReactNode; clas
     <div className={cn('relative overflow-hidden', className)}>
       <div
         data-testid="zoom-layer"
-        className="transition-transform"
+        className={cn('transition-transform', layerClassName)}
         style={{
           transform: zoomed ? `scale(${ZOOM})` : undefined,
           transformOrigin: `${point.x}% ${point.y}%`,

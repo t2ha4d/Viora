@@ -18,7 +18,6 @@ import { useProduct, useRelatedProducts } from '@/hooks/useCatalog'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { absoluteUrl } from '@/lib/site'
-import { cn } from '@/lib/cn'
 import { formatPrice } from '@/lib/format'
 import { enterDelay, staggerDelay } from '@/lib/motion'
 import { useCartDrawer } from '@/store/cartDrawerStore'
@@ -114,16 +113,16 @@ function ProductDetail({ product }: { product: Product }) {
       <Container className="grid gap-10 pb-16 lg:grid-cols-2 lg:gap-16">
         {/* No frame: the bottle stands directly on the page. */}
         <div className="animate-rise self-start">
-          <ProductZoom className="mx-auto w-full max-w-md bg-ivory">
+          <ProductZoom
+            className="mx-auto w-full max-w-md bg-ivory"
+            layerClassName={WHITE_BACKGROUND.has(product.slug) ? 'mix-blend-multiply' : undefined}
+          >
             <ProductImage
               product={product}
               sizes="(min-width: 1024px) 448px, 90vw"
               alt={`${brand.name} ${product.name} ${product.concentration} bottle`}
               fetchPriority="high"
-              className={cn(
-                'aspect-square w-full object-contain transition-transform duration-(--motion-base)',
-                WHITE_BACKGROUND.has(product.slug) && 'mix-blend-multiply',
-              )}
+              className="aspect-square w-full object-contain transition-transform duration-(--motion-base)"
               // The bottle grows and shrinks with the chosen size.
               style={{ transform: `scale(${bottleScale(product, size.ml)})` }}
             />
