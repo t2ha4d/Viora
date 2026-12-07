@@ -145,6 +145,8 @@ async function cutOut(name, { capOnly = false } = {}) {
     // Clear glass shows mostly the backdrop, so it may let the new background through. Colours are
     // un-mixed from the navy, so laid back over navy the picture is the original again.
     const see = solid ? 1 : GLASS_FLOOR + (1 - GLASS_FLOOR) * smooth((tone[p] - 6) / 75)
+    // Fully transparent pixels stay empty, which keeps the PNGs small.
+    if (!edge[p]) continue
     for (let c = 0; c < 3; c++) {
       const value = navy[c] + (data[p * 3 + c] - navy[c]) / see
       rgba[p * 4 + c] = Math.min(255, Math.max(0, Math.round(value)))
