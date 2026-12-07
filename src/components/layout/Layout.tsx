@@ -41,7 +41,11 @@ export function Layout() {
           <CartDrawer />
         </Suspense>
       )}
-      <ScrollRestoration />
+      {/* Every directly loaded page has the key "default"; without the URL it would inherit the
+          scroll position of whichever page was loaded directly before it. */}
+      <ScrollRestoration
+        getKey={({ key, pathname, search }) => (key === 'default' ? pathname + search : key)}
+      />
     </div>
   )
 }
