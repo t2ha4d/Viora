@@ -3,21 +3,9 @@ import { Reveal } from '@/components/motion/Reveal'
 import { Container } from '@/components/ui/Container'
 import { useBrands } from '@/hooks/useCatalog'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { getBrandLogo } from '@/lib/brandLogo'
-import { cn } from '@/lib/cn'
+import { brandLogoHeight, getBrandLogo } from '@/lib/brandLogo'
 import { STAGGER } from '@/lib/motion'
 import { CINEMATIC_QUERY } from './featured'
-
-// Heights chosen so the logos look equally weighted; their shapes differ a lot.
-const heights: Record<string, string> = {
-  dior: 'h-6',
-  chanel: 'h-5',
-  givenchy: 'h-3.5',
-  'hugo-boss': 'h-4',
-  burberry: 'h-3.5',
-  gucci: 'h-4.5',
-  'jean-paul-gaultier': 'h-10',
-}
 
 export function BrandStrip() {
   const { data: brands = [] } = useBrands()
@@ -50,11 +38,9 @@ export function BrandStrip() {
                           src={logo}
                           alt={brand.name}
                           loading="lazy"
-                          className={cn(
-                            // One light colour for all; the gold glow is added after the recolouring.
-                            'w-auto opacity-80 transition-[opacity,filter] [filter:brightness(0)_invert(1)] group-hover:opacity-100 group-hover:[filter:brightness(0)_invert(1)_drop-shadow(0_0_10px_rgb(231_209_159/0.95))] group-focus-visible:opacity-100',
-                            heights[brand.id],
-                          )}
+                          style={{ height: brandLogoHeight(brand.id) }}
+                          // One light colour for all; the gold glow is added after the recolouring.
+                          className="w-auto opacity-80 transition-[opacity,filter] [filter:brightness(0)_invert(1)] group-hover:opacity-100 group-hover:[filter:brightness(0)_invert(1)_drop-shadow(0_0_10px_rgb(231_209_159/0.95))] group-focus-visible:opacity-100"
                         />
                       ) : (
                         <span className="font-accent text-lg text-white/80 transition-[color,text-shadow] group-hover:text-white group-hover:[text-shadow:0_0_12px_rgb(231_209_159/0.95)]">
