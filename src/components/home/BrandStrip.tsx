@@ -27,15 +27,15 @@ export function BrandStrip() {
   return (
     <section aria-label="Featured brands" className="relative z-20 bg-night-900">
       {!afterNavy && (
-        <div aria-hidden="true" className="h-24 bg-linear-to-b from-ivory to-night-900" />
+        <div aria-hidden="true" className="h-32 bg-linear-to-b from-ivory to-night-900" />
       )}
       <div className="on-dark relative">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(45%_75%_at_50%_50%,rgb(215_184_112/0.16),transparent_100%)]"
+          className="absolute inset-0 bg-[radial-gradient(45%_50%_at_50%_50%,rgb(215_184_112/0.16),transparent_100%)]"
         />
         <Container className="relative">
-          <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 py-10 lg:gap-x-10">
+          <ul className="mx-auto grid max-w-4xl grid-cols-2 justify-items-center gap-x-4 gap-y-4 py-10 sm:grid-cols-4">
             {brands.map((brand, i) => {
               const logo = getBrandLogo(brand.id)
               return (
