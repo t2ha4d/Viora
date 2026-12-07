@@ -42,16 +42,6 @@ function createParticles(count: number, aim: number, spread: number, reach: numb
   })
 }
 
-/** Where the atomiser is: the top of the bottle, allowing for its tilt. */
-function findNozzle(bottle: HTMLImageElement, tilt: number) {
-  const box = bottle.getBoundingClientRect()
-  const arm = bottle.offsetHeight * 0.47
-  return {
-    x: box.left + box.width / 2 - Math.sin(tilt) * arm,
-    y: box.top + box.height / 2 - Math.cos(tilt) * arm,
-  }
-}
-
 /** One short burst of golden mist from the hero bottle, drawn on a canvas over the hero. */
 export function SprayBurst({ onDone }: { onDone: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -59,10 +49,12 @@ export function SprayBurst({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const canvas = ref.current
     const context = canvas?.getContext('2d')
-    const bottle = document.querySelector<HTMLImageElement>('[data-hero-bottle]')
-    if (!canvas || !context || !bottle) return onDone()
+    const nozzle = document.querySelector('[data-nozzle]')
+    if (!canvas || !context || !nozzle) return onDone()
 
     let frame = 0
+    let timer = 0
+    let cancelled = false
     const start = () => {
       const bounds = canvas.getBoundingClientRect()
       const ratio = Math.min(window.devicePixelRatio || 1, 1.5)
@@ -73,7 +65,8 @@ export function SprayBurst({ onDone }: { onDone: () => void }) {
       // Both versions carry the mist across the title. Phones get fewer particles, which fall
       // faster to reach the text under the bottle.
       const wide = bounds.width >= 1024
-      const nozzle = findNozzle(bottle, wide ? 0.157 : 0)
+      // Read from the bottle's own marker, so tilt and size are already accounted for.
+      const from = nozzle.getBoundingClientRect()
       const particles = wide
         ? createParticles(220, 0.22, 0.9, bounds.width * 0.6)
         : createParticles(80, 0.2, 1.5, bounds.width * 0.5)
@@ -90,8 +83,8 @@ export function SprayBurst({ onDone }: { onDone: () => void }) {
           const age = time - p.born
           if (age < 0 || age > p.life) continue
           const travel = (1 - Math.exp(-DRAG * age)) / DRAG
-          const x = nozzle.x - bounds.left + p.vx * travel
-          const y = nozzle.y - bounds.top + p.vy * travel + gravity * age * age
+          const x = from.x - bounds.left + p.vx * travel
+          const y = from.y - bounds.top + p.vy * travel + gravity * age * age
           const progress = age / p.life
           const radius = p.radius * (0.3 + progress)
           context.globalAlpha = p.alpha * (1 - progress)
@@ -103,11 +96,15 @@ export function SprayBurst({ onDone }: { onDone: () => void }) {
       frame = requestAnimationFrame(draw)
     }
 
-    if (bottle.complete) start()
-    else bottle.addEventListener('load', start, { once: true })
+    // Once the bottle and its cap are ready to show, a short beat, then the press.
+    const pictures = [...(nozzle.closest('[data-viora]')?.querySelectorAll('img') ?? [])]
+    void Promise.all(pictures.map((img) => img.decode?.().catch(() => {}))).then(() => {
+      if (!cancelled) timer = window.setTimeout(start, SPRAY.delay * 1000)
+    })
 
     return () => {
-      bottle.removeEventListener('load', start)
+      cancelled = true
+      window.clearTimeout(timer)
       cancelAnimationFrame(frame)
     }
   }, [onDone])

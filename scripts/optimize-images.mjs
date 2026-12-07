@@ -30,17 +30,22 @@ await sharp('assets-src/home/floral-gold.png')
   .webp({ quality: 85 })
   .toFile('src/assets/home/floral-gold.webp')
 
-// The Viora bottle in the hero, from the cut-out made by scripts/cut-out-viora.mjs.
-for (const width of [280, 400, 540]) {
-  const bottle = sharp('assets-src/home/viora-bottle-full.png').resize({ width })
-  await bottle
-    .clone()
-    .avif({ quality: 62, effort: 6 })
-    .toFile(`src/assets/home/viora-full-${width}.avif`)
-  await bottle
-    .clone()
-    .webp({ quality: 84, alphaQuality: 90 })
-    .toFile(`src/assets/home/viora-full-${width}.webp`)
+// The Viora bottle in the hero, as two layers (open bottle, cap) from scripts/cut-out-viora.mjs.
+for (const [name, source] of [
+  ['open', 'assets-src/home/viora-bottle-open.png'],
+  ['cap', 'assets-src/home/viora-cap.png'],
+]) {
+  for (const width of [280, 400, 540]) {
+    const layer = sharp(source).resize({ width })
+    await layer
+      .clone()
+      .avif({ quality: 62, effort: 6 })
+      .toFile(`src/assets/home/viora-${name}-${width}.avif`)
+    await layer
+      .clone()
+      .webp({ quality: 84, alphaQuality: 90 })
+      .toFile(`src/assets/home/viora-${name}-${width}.webp`)
+  }
 }
 
 // Family stage bottles, trimmed so they can be positioned precisely. For the first one, a sharper

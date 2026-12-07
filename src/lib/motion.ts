@@ -39,12 +39,17 @@ export function applyMotionVariables(root: HTMLElement = document.documentElemen
   root.style.setProperty('--motion-distance', `${DISTANCE}px`)
 }
 
-/** The opening spray on the home page, in seconds. The whole intro ends within two seconds. */
+/** The opening on the home page, in seconds: spray, then the cap closes. About two seconds. */
 export const SPRAY = {
+  /** A beat after the bottle appears, before the press. */
+  delay: 0.3,
   /** How long the nozzle keeps releasing mist. */
   burst: 0.35,
-  /** When the last droplet has faded. */
+  /** When the last droplet has faded, counted from the press. */
   total: 1.6,
+  /** When the cap starts down, counted from the bottle appearing, and how long it takes. */
+  capAt: 1.35,
+  capFall: 0.75,
 }
 
 /** The hero text typing itself in on the first visit, in seconds. It ends at about 2.5. */

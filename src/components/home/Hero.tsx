@@ -1,7 +1,9 @@
+import { useScroll, useTransform } from 'motion/react'
 import { lazy, Suspense, useState, type Ref } from 'react'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { GoldBackdrop } from '@/components/ui/GoldBackdrop'
+import { useMotionAllowed } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/cn'
 import { HeroText } from './HeroText'
 import { SprayBurst } from './SprayBurst'
@@ -25,6 +27,10 @@ interface HeroProps {
 
 export function Hero({ ref, bottleTravels, intro, spraying, onSprayDone }: HeroProps) {
   const [quiz, setQuiz] = useState<'unused' | 'open' | 'closed'>('unused')
+  // Where the bottle stays put (phones), the cap still lifts and settles as the page starts down.
+  const motionAllowed = useMotionAllowed()
+  const { scrollY } = useScroll()
+  const capY = useTransform(scrollY, [0, 130, 280], ['0%', '-18%', '0%'])
 
   return (
     <section
@@ -37,12 +43,11 @@ export function Hero({ ref, bottleTravels, intro, spraying, onSprayDone }: HeroP
         <div className="grid place-items-center">
           {!bottleTravels && (
             <div className="relative">
-              <div className="float-bottle">
+              <div className={cn('float-bottle', intro && 'float-after-intro')}>
                 <VioraBottle
-                  className={cn(
-                    'h-[36svh] min-h-56 lg:h-[min(27rem,60svh)]',
-                    intro && 'spray-press',
-                  )}
+                  intro={intro}
+                  capY={motionAllowed ? capY : undefined}
+                  className="h-[36svh] min-h-56 lg:h-[min(27rem,60svh)]"
                 />
               </div>
               <BottleShadow className="absolute inset-x-[8%] -bottom-4" />

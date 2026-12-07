@@ -483,6 +483,42 @@
   animation: spray-press var(--motion-base) var(--motion-ease);
 }
 
+/* The cap, raised clear of the atomiser while the bottle sprays, then lowered onto it. */
+.viora {
+  --cap-raised: -18%;
+}
+
+@media (width >= 64rem) {
+  .viora {
+    --cap-raised: -22%;
+  }
+}
+
+.cap-raised {
+  transform: translateY(var(--cap-raised));
+}
+
+.cap-close {
+  animation: cap-close 0.75s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+
+@keyframes cap-close {
+  from {
+    transform: translateY(var(--cap-raised));
+  }
+  86% {
+    transform: translateY(0.7%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* The float begins once the opening is over. */
+.float-after-intro {
+  animation-delay: 2.3s;
+}
+
 @keyframes spray-press {
   35% {
     translate: 0 6px;

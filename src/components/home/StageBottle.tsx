@@ -1,3 +1,4 @@
+import type { MotionValue } from 'motion/react'
 import { cn } from '@/lib/cn'
 import { STAGES } from './featured'
 import { VioraBottle } from './VioraBottle'
@@ -25,10 +26,14 @@ export function BottleImage({ stage, className }: { stage: number; className?: s
 export function FlipBottle({
   stage,
   inStory,
+  intro,
+  capY,
   className,
 }: {
   stage: number
   inStory: boolean
+  intro: boolean
+  capY: MotionValue<string>
   className?: string
 }) {
   const front = inStory ? stage + 1 : 0
@@ -37,7 +42,12 @@ export function FlipBottle({
   return (
     <div className="grid place-items-center [perspective:1000px]">
       <div data-side={side(0)} className="flip-bottle col-start-1 row-start-1">
-        <VioraBottle alt={front === 0 ? undefined : ''} className={className} />
+        <VioraBottle
+          intro={intro}
+          capY={capY}
+          alt={front === 0 ? undefined : ''}
+          className={className}
+        />
       </div>
       {STAGES.map((s, i) => (
         <img

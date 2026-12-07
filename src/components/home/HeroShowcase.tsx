@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { Container } from '@/components/ui/Container'
 import { useProducts } from '@/hooks/useCatalog'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { cn } from '@/lib/cn'
 import { SCROLL_SPRING } from '@/lib/motion'
 import { PinnedFamilyStory, StackedFamilyStory } from './FamilyStory'
 import { CINEMATIC_QUERY } from './featured'
@@ -31,6 +32,8 @@ export function HeroShowcase() {
   const x = useTransform(progress, [0, 1], ['0%', '100%'])
   const rotate = useTransform(progress, [0, 1], [-9, 0])
   const scale = useTransform(progress, [0, 1], [1, 0.84])
+  // On the way over, the cap lifts off the bottle and settles back before it turns.
+  const capY = useTransform(progress, [0.08, 0.42, 0.74], ['0%', '-22%', '0%'])
   // The story panel has its own plinth, so the hero's shadow stays behind.
   const shadow = useTransform(progress, [0, 0.6], [1, 0])
 
@@ -62,12 +65,15 @@ export function HeroShowcase() {
                   className="absolute inset-y-0 left-0 grid w-1/2 place-items-center"
                   style={{ x }}
                 >
-                  <m.div
-                    style={{ rotate, scale }}
-                    className={spray.intro ? 'spray-press' : undefined}
-                  >
-                    <div className="float-bottle">
-                      <FlipBottle stage={step} inStory={inStory} className="h-[min(27rem,60svh)]" />
+                  <m.div style={{ rotate, scale }}>
+                    <div className={cn('float-bottle', spray.intro && 'float-after-intro')}>
+                      <FlipBottle
+                        stage={step}
+                        inStory={inStory}
+                        intro={spray.intro}
+                        capY={capY}
+                        className="h-[min(27rem,60svh)]"
+                      />
                     </div>
                   </m.div>
                   <m.div
