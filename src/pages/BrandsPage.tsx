@@ -1,12 +1,14 @@
 import { useEffect } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
+import { Reveal } from '@/components/motion/Reveal'
 import { ProductCard } from '@/components/product/ProductCard'
 import { Container } from '@/components/ui/Container'
 import { ErrorMessage } from '@/components/ui/ErrorMessage'
 import { ProductCardSkeleton } from '@/components/ui/Skeleton'
 import { useBrands, useProducts } from '@/hooks/useCatalog'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { staggerDelay } from '@/lib/motion'
 
 export default function BrandsPage() {
   const { data: brands = [], isError: brandsError, refetch: refetchBrands } = useBrands()
@@ -70,7 +72,7 @@ export default function BrandsPage() {
               aria-labelledby={`${b.id}-title`}
               className="scroll-mt-24 py-14"
             >
-              <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <Reveal className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <h2 id={`${b.id}-title`} className="text-4xl sm:text-5xl">
                     {b.name}
@@ -87,7 +89,7 @@ export default function BrandsPage() {
                   Shop {b.name}
                   <ArrowRight size={18} aria-hidden="true" />
                 </Link>
-              </div>
+              </Reveal>
               <ul className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
                 {isPending
                   ? Array.from({ length: 3 }, (_, i) => (
@@ -95,9 +97,11 @@ export default function BrandsPage() {
                         <ProductCardSkeleton />
                       </li>
                     ))
-                  : items.map((p) => (
+                  : items.map((p, i) => (
                       <li key={p.id} className="flex">
-                        <ProductCard product={p} />
+                        <Reveal className="flex w-full" delay={staggerDelay(i)}>
+                          <ProductCard product={p} />
+                        </Reveal>
                       </li>
                     ))}
               </ul>
