@@ -38,12 +38,14 @@ export function HeroShowcase() {
         spraying={spray.spraying}
         onSprayDone={spray.finish}
       />
-      {products &&
-        (cinematic ? (
-          <PinnedFamilyStory products={products} step={step} onStepChange={setStep} />
-        ) : (
-          <StackedFamilyStory products={products} />
-        ))}
+      {!products ? (
+        // Holds the story's place, so the sections after it do not show under the hero first.
+        <div aria-hidden="true" className="h-svh" />
+      ) : cinematic ? (
+        <PinnedFamilyStory products={products} step={step} onStepChange={setStep} />
+      ) : (
+        <StackedFamilyStory products={products} />
+      )}
 
       {cinematic && (
         <div className="pointer-events-none absolute inset-0 z-10">

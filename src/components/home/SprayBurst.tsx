@@ -37,8 +37,8 @@ function createParticles(count: number, aim: number, spread: number, reach: numb
       life: 0.6 + Math.random() * (SPRAY.total - SPRAY.burst - 0.6),
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      radius: mist ? 18 + Math.random() * 30 : 1.5 + Math.random() * 3,
-      alpha: mist ? 0.16 : 0.9,
+      radius: mist ? 22 + Math.random() * 34 : 2 + Math.random() * 3.5,
+      alpha: mist ? 0.24 : 1,
     }
   })
 }
@@ -75,7 +75,7 @@ export function SprayBurst({ onDone }: { onDone: () => void }) {
       const wide = bounds.width >= 1024
       const nozzle = findNozzle(bottle, wide ? 0.157 : 0)
       const particles = wide
-        ? createParticles(220, -0.08, 1.25, bounds.width * 0.5)
+        ? createParticles(220, 0.08, 1, bounds.width * 0.5)
         : createParticles(80, 0.5, 1.9, bounds.width * 0.55)
       const sprite = createSprite()
       let begun = 0

@@ -147,9 +147,11 @@ export function Header() {
               >
                 Log in
               </Link>
-              <ButtonLink to="/signup" size="sm" className="ml-1 hidden h-10 px-5 sm:inline-flex">
-                Sign up
-              </ButtonLink>
+              <span className="ml-1 hidden sm:block">
+                <ButtonLink to="/signup" size="sm" className="h-10 px-5">
+                  Sign up
+                </ButtonLink>
+              </span>
             </>
           )}
           <button
