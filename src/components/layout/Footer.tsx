@@ -17,7 +17,8 @@ export function Footer() {
   const parallax = useMediaQuery(PARALLAX_QUERY)
   // The footer content slides down into place, as if it were uncovered by the page above.
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
-  const y = useTransform(scrollYProgress, [0, 1], [-160, 0])
+  // Smaller than the top padding (3.5rem), so a half-visible footer never has cut-off headings.
+  const y = useTransform(scrollYProgress, [0, 1], [-48, 0])
 
   return (
     <footer
