@@ -39,17 +39,18 @@ export function PinnedRail({ heading, footer, children }: RailProps) {
   })
   const x = useTransform(scrollYProgress, (progress) => -progress * distance)
 
-  // A card reached with the keyboard may be off to the side: scroll the page until it shows.
+  // A card reached with the keyboard may be off to the side: move the page so it shows first in
+  // line. Runs a frame later, to override the browser's own (smooth) scroll to the focused link.
   const revealFocused = (event: FocusEvent) => {
-    const item = (event.target as HTMLElement).closest('li')
-    const section = sectionRef.current
-    const frame = frameRef.current
-    if (!item || !section || !frame) return
-    const box = item.getBoundingClientRect()
-    const bounds = frame.getBoundingClientRect()
-    if (box.left >= bounds.left && box.right <= bounds.right) return
-    const top = section.getBoundingClientRect().top + window.scrollY - HEADER
-    window.scrollTo({ top: top + Math.min(distance, item.offsetLeft), behavior: 'instant' })
+    const target = event.target as HTMLElement
+    const item = target.closest('li')
+    if (!item || !target.matches(':focus-visible')) return
+    requestAnimationFrame(() => {
+      const section = sectionRef.current
+      if (!section) return
+      const top = section.getBoundingClientRect().top + window.scrollY - HEADER
+      window.scrollTo({ top: top + Math.min(distance, item.offsetLeft), behavior: 'instant' })
+    })
   }
 
   return (
