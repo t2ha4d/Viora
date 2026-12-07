@@ -14,6 +14,7 @@ import { useBrands, useProducts } from '@/hooks/useCatalog'
 import { useCatalogFilters } from '@/hooks/useCatalogFilters'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { countActiveFilters, SORT_OPTIONS } from '@/lib/catalog'
+import { cn } from '@/lib/cn'
 import { enterDelay } from '@/lib/motion'
 
 export default function CollectionPage() {
@@ -82,11 +83,24 @@ export default function CollectionPage() {
               className={filtersOpen ? 'rotate-180 transition-transform' : 'transition-transform'}
             />
           </button>
+          {/* On phones the panel opens by growing its grid row; on desktops it is always open. */}
           <div
             id="filter-panel"
-            className={`${filtersOpen ? 'block' : 'hidden'} mb-8 rounded-2xl border border-gold-300/70 bg-white p-6 lg:mb-0 lg:block`}
+            className={cn(
+              'grid transition-[grid-template-rows,opacity,visibility] lg:visible lg:block lg:opacity-100',
+              filtersOpen ? 'grid-rows-[1fr]' : 'invisible grid-rows-[0fr] opacity-0',
+            )}
           >
-            <FilterPanel products={catalog} brands={brands} filters={filters} onChange={update} />
+            <div className="min-h-0 overflow-hidden lg:overflow-visible">
+              <div className="mb-8 rounded-3xl border border-gold-300/70 bg-white p-6 shadow-lg shadow-night-900/5 lg:mb-0">
+                <FilterPanel
+                  products={catalog}
+                  brands={brands}
+                  filters={filters}
+                  onChange={update}
+                />
+              </div>
+            </div>
           </div>
         </aside>
 

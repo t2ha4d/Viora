@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { LogOut, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
+import { Check, LogOut, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
 import { ButtonLink } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo'
 import { useAuthStore } from '@/store/authStore'
@@ -28,6 +28,10 @@ const links = [
   { to: '/brands', label: 'Brands', match: (p: string) => p.startsWith('/brands') },
 ]
 
+// Items of the phone menu share the shape of the drop-down list's options.
+const menuItem =
+  'flex min-h-11 items-center justify-between gap-3 rounded-2xl px-4 text-sm font-medium tracking-wide transition-colors hover:bg-white/10 lg:min-h-0 lg:rounded-full lg:py-2'
+
 const iconLink =
   'grid size-11 place-items-center rounded-full text-gold-500 transition-colors hover:bg-white/10'
 
@@ -35,6 +39,7 @@ export function Header() {
   // The menu is open only for the page it was opened on, so navigating closes it.
   const [openPath, setOpenPath] = useState<string | null>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
   const { pathname, search } = useLocation()
   const query = new URLSearchParams(search)
   const cartCount = useCartCount()
@@ -51,17 +56,26 @@ export function Header() {
         toggleRef.current?.focus()
       }
     }
+    const onPointer = (e: PointerEvent) => {
+      if (!barRef.current?.contains(e.target as Node)) setOpenPath(null)
+    }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointer)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointer)
+    }
   }, [open])
 
-  const closed = !open
   return (
     // A floating glass bar. The dark tint stays at 80% or more so gold text keeps its contrast
     // even when white content scrolls underneath.
     <header className="on-dark pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5">
       {/* The transition name sits here: on a parent it would stop the blur seeing the page. */}
-      <div className="pointer-events-auto relative mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-full border border-white/15 bg-night-900/80 pl-5 pr-2 shadow-lg shadow-night-900/20 backdrop-blur-xl sm:h-16 sm:pl-7 sm:pr-3 [view-transition-name:site-header]">
+      <div
+        ref={barRef}
+        className="pointer-events-auto relative mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-full border border-white/15 bg-night-900/80 pl-5 pr-2 shadow-lg shadow-night-900/20 backdrop-blur-xl sm:h-16 sm:pl-7 sm:pr-3 [view-transition-name:site-header]"
+      >
         <Link to="/" aria-label="Viora, home" className="shrink-0">
           <Logo className="h-10 w-auto sm:h-12" />
         </Link>
@@ -69,32 +83,39 @@ export function Header() {
         <nav
           id="primary-nav"
           aria-label="Primary"
+          // Invisible rather than removed while closed, so closing can be animated. Invisible
+          // links are also out of the tab order and hidden from screen readers.
           className={cn(
-            'absolute inset-x-0 top-full mt-2 rounded-3xl border border-white/15 bg-night-900/95 p-3 shadow-xl backdrop-blur-xl lg:static lg:mt-0 lg:block lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none',
-            closed ? 'hidden' : 'block',
+            'absolute inset-x-0 top-full mt-2 origin-top rounded-3xl border border-white/15 bg-night-900/95 p-1.5 shadow-xl shadow-night-900/30 max-lg:transition-[opacity,translate,scale,visibility] lg:static lg:mt-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none',
+            !open && 'max-lg:invisible max-lg:-translate-y-1 max-lg:scale-95 max-lg:opacity-0',
           )}
         >
           <ul className="flex flex-col gap-1 lg:flex-row">
-            {links.map((l) => (
-              <li key={l.label}>
-                <Link
-                  to={l.to}
-                  aria-current={l.match(pathname, query) ? 'page' : undefined}
-                  className={cn(
-                    'block rounded-full px-4 py-3 text-sm font-medium tracking-wide transition-colors hover:bg-white/10 lg:py-2',
-                    l.match(pathname, query) ? 'text-white' : 'text-gold-500 hover:text-gold-300',
-                  )}
-                >
-                  {l.label}
-                </Link>
-              </li>
-            ))}
+            {links.map((l) => {
+              const current = l.match(pathname, query)
+              return (
+                <li key={l.label}>
+                  <Link
+                    to={l.to}
+                    aria-current={current ? 'page' : undefined}
+                    className={cn(
+                      menuItem,
+                      current
+                        ? 'text-white max-lg:bg-white/10'
+                        : 'text-gold-500 hover:text-gold-300',
+                    )}
+                  >
+                    {l.label}
+                    {current && (
+                      <Check size={16} aria-hidden="true" className="text-gold-500 lg:hidden" />
+                    )}
+                  </Link>
+                </li>
+              )
+            })}
             {!user && (
               <li className="sm:hidden">
-                <Link
-                  to="/signup"
-                  className="block rounded-full px-4 py-3 text-sm font-medium tracking-wide text-gold-500 hover:bg-white/10"
-                >
+                <Link to="/signup" className={cn(menuItem, 'text-gold-500')}>
                   Sign up
                 </Link>
               </li>
