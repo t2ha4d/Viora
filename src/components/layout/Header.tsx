@@ -11,21 +11,7 @@ import { authService } from '@/services'
 
 const links = [
   { to: '/', label: 'Home', match: (p: string) => p === '/' },
-  {
-    to: '/collection',
-    label: 'Collection',
-    match: (p: string, q: URLSearchParams) => p === '/collection' && !q.get('gender'),
-  },
-  {
-    to: '/collection?gender=women',
-    label: 'Women',
-    match: (p: string, q: URLSearchParams) => p === '/collection' && q.get('gender') === 'women',
-  },
-  {
-    to: '/collection?gender=men',
-    label: 'Men',
-    match: (p: string, q: URLSearchParams) => p === '/collection' && q.get('gender') === 'men',
-  },
+  { to: '/collection', label: 'Collection', match: (p: string) => p === '/collection' },
   { to: '/brands', label: 'Brands', match: (p: string) => p.startsWith('/brands') },
 ]
 
@@ -43,10 +29,9 @@ export function Header() {
   const barRef = useRef<HTMLDivElement>(null)
   const tone = useSurfaceTone(barRef)
   const { pathname, search } = useLocation()
-  const query = new URLSearchParams(search)
   const cartCount = useCartCount()
   const { user, signOut } = useAuthStore()
-  // Includes the query, so choosing Women or Men while on the collection also closes it.
+  // Includes the query, so a link that only changes the filters also closes it.
   const here = pathname + search
   const open = openPath === here
 
@@ -82,7 +67,7 @@ export function Header() {
       <div
         ref={barRef}
         data-tone={tone}
-        className="group/bar pointer-events-auto relative mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-full border border-white/15 bg-night-900/80 pl-5 pr-2 shadow-lg shadow-night-900/20 backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-(--motion-base) data-[tone=light]:border-night-900/10 data-[tone=light]:bg-white/80 data-[tone=light]:shadow-night-900/10 sm:h-16 sm:pl-7 sm:pr-3 [view-transition-name:site-header]"
+        className="group/bar pointer-events-auto relative mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-full border border-white/15 bg-night-900/80 pl-5 pr-2 shadow-lg shadow-night-900/20 backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-(--motion-base) [&_a]:duration-(--motion-base) [&_button]:duration-(--motion-base) data-[tone=light]:border-night-900/10 data-[tone=light]:bg-white/80 data-[tone=light]:shadow-night-900/10 sm:h-16 sm:pl-7 sm:pr-3 [view-transition-name:site-header]"
       >
         <Link to="/" aria-label="Viora, home" className="shrink-0">
           {/* The gold artwork is deepened on the white glass so its lettering stays readable. */}
@@ -95,13 +80,13 @@ export function Header() {
           // Invisible rather than removed while closed, so closing can be animated. Invisible
           // links are also out of the tab order and hidden from screen readers.
           className={cn(
-            'absolute inset-x-0 top-full mt-2 origin-top rounded-3xl border border-white/15 bg-night-900 p-1.5 shadow-xl shadow-night-900/30 group-data-[tone=light]/bar:border-night-900/10 group-data-[tone=light]/bar:bg-white max-lg:transition-[opacity,translate,scale,visibility] lg:static lg:mt-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none',
+            'absolute inset-x-0 top-full mt-2 origin-top rounded-3xl border border-white/15 bg-night-900 p-1.5 shadow-xl shadow-night-900/30 max-lg:group-data-[tone=light]/bar:border-night-900/10 max-lg:group-data-[tone=light]/bar:bg-white max-lg:transition-[opacity,translate,scale,visibility] lg:static lg:mt-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none',
             !open && 'max-lg:invisible max-lg:-translate-y-1 max-lg:scale-95 max-lg:opacity-0',
           )}
         >
           <ul className="flex flex-col gap-1 lg:flex-row">
             {links.map((l) => {
-              const current = l.match(pathname, query)
+              const current = l.match(pathname)
               return (
                 <li key={l.label}>
                   <Link
