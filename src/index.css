@@ -107,3 +107,24 @@
   animation-duration: var(--motion-base);
   animation-timing-function: var(--motion-ease);
 }
+
+/*
+ * The footer content slides into place as it is uncovered. Pure CSS, so no JavaScript on first
+ * load; browsers without scroll timelines show it still. The shift stays below the footer's top
+ * padding (3.5rem), so a half-visible footer never has cut-off headings.
+ */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .footer-reveal {
+      animation: footer-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry;
+    }
+  }
+}
+
+@keyframes footer-reveal {
+  from {
+    transform: translateY(-3rem);
+  }
+}

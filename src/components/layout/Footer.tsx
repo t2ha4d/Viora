@@ -1,31 +1,15 @@
-import { useScroll, useTransform } from 'motion/react'
-import * as m from 'motion/react-m'
-import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Container } from '@/components/ui/Container'
 import { useBrands } from '@/hooks/useCatalog'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Wordmark } from './Wordmark'
 
 const linkClass = 'text-gold-100 transition-colors hover:text-gold-500'
 
-const PARALLAX_QUERY = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
-
 export function Footer() {
   const { data: brands = [] } = useBrands()
-  const ref = useRef<HTMLElement>(null)
-  const parallax = useMediaQuery(PARALLAX_QUERY)
-  // The footer content slides down into place, as if it were uncovered by the page above.
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
-  // Smaller than the top padding (3.5rem), so a half-visible footer never has cut-off headings.
-  const y = useTransform(scrollYProgress, [0, 1], [-48, 0])
-
   return (
-    <footer
-      ref={ref}
-      className="on-dark relative z-20 overflow-hidden border-t border-gold-500/20 bg-night-900 text-gold-100"
-    >
-      <m.div style={{ y: parallax ? y : 0 }}>
+    <footer className="on-dark relative z-20 overflow-clip border-t border-gold-500/20 bg-night-900 text-gold-100">
+      <div className="footer-reveal">
         <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
           <section aria-labelledby="footer-shop">
             <h2 id="footer-shop" className="font-accent text-lg text-gold-500">
@@ -134,7 +118,7 @@ export function Footer() {
             </p>
           </Container>
         </div>
-      </m.div>
+      </div>
     </footer>
   )
 }

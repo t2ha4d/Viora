@@ -1,13 +1,18 @@
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
-import { CartDrawer } from '@/components/cart/CartDrawer'
+import { useCartDrawer } from '@/store/cartDrawerStore'
 import { Footer } from './Footer'
 import { Header } from './Header'
+
+const CartDrawer = lazy(() =>
+  import('@/components/cart/CartDrawer').then((module) => ({ default: module.CartDrawer })),
+)
 
 export function Layout() {
   const mainRef = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const previousPath = useRef(pathname)
+  const drawerRequested = useCartDrawer((state) => state.requested)
 
   // Move focus to the new page's content after client-side navigation, so keyboard and
   // screen reader users start at the top of the page instead of on the old link.
@@ -31,7 +36,11 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
-      <CartDrawer />
+      {drawerRequested && (
+        <Suspense fallback={null}>
+          <CartDrawer />
+        </Suspense>
+      )}
       <ScrollRestoration />
     </div>
   )
