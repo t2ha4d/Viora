@@ -33,5 +33,17 @@ export const signupSchema = z
     message: 'Passwords do not match.',
   })
 
+export const preferencesSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Your name must be at least 2 characters.')
+    .max(60, 'Your name must be 60 characters or fewer.'),
+  email,
+  audience: z.enum(['women', 'men', 'unisex'], 'Choose who the scent is for.'),
+  family: z.enum(['Floral', 'Oriental', 'Woody', 'Aromatic', 'Fruity'], 'Choose a scent family.'),
+})
+
+export type PreferencesValues = z.infer<typeof preferencesSchema>
 export type LoginValues = z.infer<typeof loginSchema>
 export type SignupValues = z.infer<typeof signupSchema>

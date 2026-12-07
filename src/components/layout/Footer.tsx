@@ -1,20 +1,22 @@
 import { Link } from 'react-router-dom'
 import { Container } from '@/components/ui/Container'
 import { useBrands } from '@/hooks/useCatalog'
-import { Wordmark } from './Wordmark'
+import { FooterBackdrop, ScentFinder } from './ScentFinder'
 
 const linkClass = 'text-gold-100 transition-colors hover:text-gold-500'
 
 export function Footer() {
   const { data: brands = [] } = useBrands()
   return (
-    <footer className="on-dark relative z-20 overflow-clip border-t border-gold-500/20 bg-night-900 text-gold-100">
-      <div className="footer-reveal">
-        <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="on-dark relative z-20 overflow-clip bg-night-900 text-gold-100">
+      <FooterBackdrop />
+      <div className="footer-reveal relative">
+        <ScentFinder />
+        <Container className="grid gap-10 border-t border-white/20 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <section aria-labelledby="footer-shop">
-            <h2 id="footer-shop" className="font-accent text-lg text-gold-500">
+            <h3 id="footer-shop" className="font-accent text-lg text-gold-500">
               Shop
-            </h2>
+            </h3>
             <ul className="mt-4 space-y-2">
               <li>
                 <Link className={linkClass} to="/collection">
@@ -40,9 +42,9 @@ export function Footer() {
           </section>
 
           <section aria-labelledby="footer-brands">
-            <h2 id="footer-brands" className="font-accent text-lg text-gold-500">
+            <h3 id="footer-brands" className="font-accent text-lg text-gold-500">
               Brands
-            </h2>
+            </h3>
             <ul className="mt-4 space-y-2">
               {brands.slice(0, 5).map((b) => (
                 <li key={b.id}>
@@ -60,9 +62,9 @@ export function Footer() {
           </section>
 
           <section aria-labelledby="footer-account">
-            <h2 id="footer-account" className="font-accent text-lg text-gold-500">
+            <h3 id="footer-account" className="font-accent text-lg text-gold-500">
               Account
-            </h2>
+            </h3>
             <ul className="mt-4 space-y-2">
               <li>
                 <Link className={linkClass} to="/login">
@@ -83,9 +85,9 @@ export function Footer() {
           </section>
 
           <section aria-labelledby="footer-about">
-            <h2 id="footer-about" className="font-accent text-lg text-gold-500">
+            <h3 id="footer-about" className="font-accent text-lg text-gold-500">
               About this project
-            </h2>
+            </h3>
             <p className="mt-4 text-sm leading-relaxed">
               Viora is a demo storefront built with React and TypeScript. It is not a real shop, and
               no orders are processed.
@@ -104,8 +106,6 @@ export function Footer() {
             </ul>
           </section>
         </Container>
-
-        <Wordmark />
 
         <div className="border-t border-white/10">
           <Container className="py-6 text-xs leading-relaxed text-gold-100/80">

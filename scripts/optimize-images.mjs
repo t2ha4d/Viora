@@ -72,6 +72,14 @@ for (const id of ['saffron', 'rose', 'vanilla', 'sandalwood', 'leather']) {
   }
 }
 
+// Optional footer backdrop.
+if (existsSync('assets-src/home/footer-bg.jpg')) {
+  await sharp('assets-src/home/footer-bg.jpg')
+    .resize({ width: 1800, withoutEnlargement: true })
+    .webp({ quality: 68 })
+    .toFile('src/assets/home/footer-bg.webp')
+}
+
 // Logo: trim the transparent margins (the original is mostly empty canvas), 2x for the header.
 const logo = sharp('assets-src/logo.png').trim()
 const { width, height } = await logo

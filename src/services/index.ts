@@ -1,5 +1,7 @@
 export { authService } from './authService'
 export type { AuthService, LoginInput, SignupInput } from './authService'
 export { ApiError } from './errors'
+export { preferencesService } from './preferencesService'
+export type { PreferencesService, ScentPreferences } from './preferencesService'
 export { productService } from './productService'
 export type { ProductService } from './productService'
