@@ -8,11 +8,12 @@ import { ProductCard } from '@/components/product/ProductCard'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { ErrorMessage } from '@/components/ui/ErrorMessage'
+import { Select } from '@/components/ui/Select'
 import { ProductGridSkeleton } from '@/components/ui/Skeleton'
 import { useBrands, useProducts } from '@/hooks/useCatalog'
 import { useCatalogFilters } from '@/hooks/useCatalogFilters'
 import { usePageMeta } from '@/hooks/usePageMeta'
-import { countActiveFilters, SORT_OPTIONS, type SortKey } from '@/lib/catalog'
+import { countActiveFilters, SORT_OPTIONS } from '@/lib/catalog'
 import { enterDelay } from '@/lib/motion'
 
 export default function CollectionPage() {
@@ -110,23 +111,12 @@ export default function CollectionPage() {
                 className="h-12 w-full rounded-full border border-gold-700/60 bg-white pl-11 pr-5 placeholder:text-neutral-500 hover:border-gold-700"
               />
             </div>
-            <div className="flex items-center gap-3">
-              <label htmlFor="sort" className="text-sm font-medium">
-                Sort by
-              </label>
-              <select
-                id="sort"
-                value={filters.sort}
-                onChange={(e) => update({ sort: e.target.value as SortKey })}
-                className="h-12 rounded-full border border-gold-700/60 bg-white px-4 hover:border-gold-700"
-              >
-                {SORT_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Select
+              label="Sort by"
+              value={filters.sort}
+              options={SORT_OPTIONS}
+              onChange={(sort) => update({ sort })}
+            />
           </div>
 
           <div className="mt-5 space-y-3">
