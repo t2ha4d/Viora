@@ -32,7 +32,7 @@ export function Layout() {
         Skip to content
       </a>
       <Header />
-      <main id="main" ref={mainRef} tabIndex={-1} className="flex-1 outline-none">
+      <main id="main" ref={mainRef} tabIndex={-1} className="flex-1 pt-(--header-h) outline-none">
         <Outlet />
       </main>
       <Footer />

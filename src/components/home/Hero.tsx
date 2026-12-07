@@ -14,7 +14,7 @@ export function Hero({ ref, bottleTravels }: HeroProps) {
     <section
       ref={ref}
       aria-labelledby="hero-title"
-      className="on-dark relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-night-900 sm:min-h-[calc(100svh-5rem)]"
+      className="on-dark relative -mt-(--header-h) flex min-h-svh items-center overflow-hidden bg-night-900 pt-(--header-h)"
     >
       <div
         aria-hidden="true"

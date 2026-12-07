@@ -28,18 +28,18 @@ const dots = [
 export function PinnedNotesStory({ product }: { product: Product }) {
   const ref = useRef<HTMLElement>(null)
   const [step, setStep] = useState(0)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 80px', 'end end'] })
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   useMotionValueEvent(scrollYProgress, 'change', (progress) => {
     setStep(Math.min(STAGES.length - 1, Math.max(0, Math.floor(progress * STAGES.length))))
   })
   const theme = themes[step]
 
   return (
-    <section ref={ref} aria-labelledby="story-title" className="h-[calc(300svh-15rem)]">
+    <section ref={ref} aria-labelledby="story-title" className="h-[300svh]">
       <div
         data-step={step}
         className={cn(
-          'sticky top-20 h-[calc(100svh-5rem)] overflow-hidden transition-colors duration-(--motion-slow)',
+          'sticky top-0 h-svh overflow-hidden pt-(--header-h) transition-colors duration-(--motion-slow)',
           theme.section,
         )}
       >

@@ -37,8 +37,19 @@
 }
 
 @layer base {
+  /* Space taken by the floating header, including the gap above and below it. */
+  :root {
+    --header-h: 4.75rem;
+  }
+  @media (width >= 40rem) {
+    :root {
+      --header-h: 5.5rem;
+    }
+  }
   html {
     scroll-behavior: smooth;
+    /* Anchors and focused elements stop below the floating header. */
+    scroll-padding-top: var(--header-h);
   }
   body {
     @apply bg-ivory font-sans text-night-900 antialiased;

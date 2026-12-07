@@ -19,7 +19,7 @@ export function HeroShowcase() {
   const { data: product } = useProduct(FEATURED.slug)
   const heroRef = useRef<HTMLElement>(null)
 
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start 80px', 'end 80px'] })
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
   const progress = useSpring(scrollYProgress, SCROLL_SPRING)
   // The bottle's box is half the container wide, so 100% moves it from the left half to the right.
   const x = useTransform(progress, [0, 1], ['0%', '100%'])
@@ -38,7 +38,7 @@ export function HeroShowcase() {
 
       {cinematic && (
         <div className="pointer-events-none absolute inset-0 z-10">
-          <div className="sticky top-20 h-[calc(100svh-5rem)]">
+          <div className="sticky top-0 h-svh pt-(--header-h)">
             <Container className="h-full">
               <div className="relative h-full">
                 <m.div

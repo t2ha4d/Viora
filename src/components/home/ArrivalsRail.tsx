@@ -3,9 +3,6 @@ import * as m from 'motion/react-m'
 import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react'
 import { Container } from '@/components/ui/Container'
 
-/** Header height in pixels at the large breakpoint, where the rail is used. */
-const HEADER = 80
-
 interface RailProps {
   heading: ReactNode
   footer: ReactNode
@@ -35,7 +32,7 @@ export function PinnedRail({ heading, footer, children }: RailProps) {
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
-    offset: [`start ${HEADER}px`, 'end end'],
+    offset: ['start start', 'end end'],
   })
   const x = useTransform(scrollYProgress, (progress) => -progress * distance)
 
@@ -48,7 +45,7 @@ export function PinnedRail({ heading, footer, children }: RailProps) {
     requestAnimationFrame(() => {
       const section = sectionRef.current
       if (!section) return
-      const top = section.getBoundingClientRect().top + window.scrollY - HEADER
+      const top = section.getBoundingClientRect().top + window.scrollY
       window.scrollTo({ top: top + Math.min(distance, item.offsetLeft), behavior: 'instant' })
     })
   }
@@ -57,9 +54,9 @@ export function PinnedRail({ heading, footer, children }: RailProps) {
     <section
       ref={sectionRef}
       aria-labelledby="new-title"
-      style={{ height: `calc(100svh - ${HEADER}px + ${distance}px)` }}
+      style={{ height: `calc(100svh + ${distance}px)` }}
     >
-      <div className="sticky top-20 flex h-[calc(100svh-5rem)] flex-col justify-center gap-6">
+      <div className="sticky top-0 flex h-svh flex-col justify-center gap-6 pt-(--header-h)">
         <Container>{heading}</Container>
         <Container>
           {/* overflow-x-clip (not hidden) so focusing a card cannot scroll this box by itself. */}

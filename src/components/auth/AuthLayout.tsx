@@ -11,7 +11,7 @@ interface AuthLayoutProps {
 
 export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProps) {
   return (
-    <div className="grid min-h-[calc(100svh-4rem)] lg:min-h-[calc(100svh-5rem)] lg:grid-cols-2">
+    <div className="-mt-(--header-h) grid min-h-svh lg:grid-cols-2">
       <div className="on-dark relative hidden overflow-hidden bg-night-900 lg:block">
         <img
           src={hero800}
@@ -25,7 +25,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
         </p>
       </div>
 
-      <div className="flex items-center justify-center px-4 py-12 sm:px-8">
+      <div className="flex items-center justify-center px-4 pb-12 pt-[calc(var(--header-h)+2rem)] sm:px-8">
         <div className="w-full max-w-md">
           <h1 className="animate-rise text-4xl sm:text-5xl">{title}</h1>
           <p className="mt-2 animate-fade-up text-neutral-700" style={enterDelay(1)}>

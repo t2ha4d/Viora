@@ -52,7 +52,7 @@ export default function CollectionPage() {
 
   return (
     <>
-      <section className="on-dark bg-night-900 py-12 text-center sm:py-16">
+      <section className="on-dark -mt-(--header-h) bg-night-900 pb-12 pt-[calc(var(--header-h)+2rem)] text-center sm:pb-16">
         <Container>
           <h1 className="text-5xl text-gold-500 sm:text-6xl">{onlyBrand ?? 'The collection'}</h1>
           <p className="mx-auto mt-3 max-w-lg text-gold-100">

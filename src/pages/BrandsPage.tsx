@@ -29,7 +29,7 @@ export default function BrandsPage() {
 
   return (
     <>
-      <section className="on-dark bg-night-900 py-12 text-center sm:py-16">
+      <section className="on-dark -mt-(--header-h) bg-night-900 pb-12 pt-[calc(var(--header-h)+2rem)] text-center sm:pb-16">
         <Container>
           <h1 className="text-5xl text-gold-500 sm:text-6xl">Our brands</h1>
           <p className="mx-auto mt-3 max-w-lg text-gold-100">
@@ -66,12 +66,7 @@ export default function BrandsPage() {
         {brands.map((b) => {
           const items = (products ?? []).filter((p) => p.brandId === b.id)
           return (
-            <section
-              key={b.id}
-              id={b.id}
-              aria-labelledby={`${b.id}-title`}
-              className="scroll-mt-24 py-14"
-            >
+            <section key={b.id} id={b.id} aria-labelledby={`${b.id}-title`} className="py-14">
               <Reveal className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <h2 id={`${b.id}-title`} className="text-4xl sm:text-5xl">

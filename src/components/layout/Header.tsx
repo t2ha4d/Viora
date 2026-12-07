@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { LogOut, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
-import { Container } from '@/components/ui/Container'
+import { ButtonLink } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo'
 import { useAuthStore } from '@/store/authStore'
 import { useCartCount } from '@/store/cartStore'
@@ -53,29 +53,32 @@ export function Header() {
     return () => document.removeEventListener('keydown', onKey)
   }, [open])
 
+  const closed = !open
   return (
-    <header className="on-dark sticky top-0 z-40 bg-night-900/95 backdrop-blur [view-transition-name:site-header]">
-      <Container className="flex h-16 items-center justify-between gap-4 sm:h-20">
+    // A floating glass bar. The dark tint stays at 80% or more so gold text keeps its contrast
+    // even when white content scrolls underneath.
+    <header className="on-dark pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 [view-transition-name:site-header] sm:px-5">
+      <div className="pointer-events-auto relative mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-full border border-white/15 bg-night-900/80 pl-5 pr-2 shadow-lg shadow-night-900/20 backdrop-blur-xl sm:h-16 sm:pl-7 sm:pr-3">
         <Link to="/" aria-label="Viora, home" className="shrink-0">
-          <Logo className="h-11 w-auto sm:h-14" />
+          <Logo className="h-10 w-auto sm:h-12" />
         </Link>
 
         <nav
           id="primary-nav"
           aria-label="Primary"
           className={cn(
-            'absolute inset-x-0 top-full border-t border-white/10 bg-night-900 px-4 py-4 md:static md:block md:border-0 md:bg-transparent md:p-0',
-            open ? 'block' : 'hidden',
+            'absolute inset-x-0 top-full mt-2 rounded-3xl border border-white/15 bg-night-900/95 p-3 shadow-xl backdrop-blur-xl lg:static lg:mt-0 lg:block lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none',
+            closed ? 'hidden' : 'block',
           )}
         >
-          <ul className="flex flex-col gap-1 md:flex-row md:gap-2">
+          <ul className="flex flex-col gap-1 lg:flex-row">
             {links.map((l) => (
               <li key={l.label}>
                 <Link
                   to={l.to}
                   aria-current={l.match(pathname, query) ? 'page' : undefined}
                   className={cn(
-                    'block rounded-full px-4 py-3 text-sm font-medium tracking-wide transition-colors md:py-2',
+                    'block rounded-full px-4 py-3 text-sm font-medium tracking-wide transition-colors hover:bg-white/10 lg:py-2',
                     l.match(pathname, query) ? 'text-white' : 'text-gold-500 hover:text-gold-300',
                   )}
                 >
@@ -83,6 +86,16 @@ export function Header() {
                 </Link>
               </li>
             ))}
+            {!user && (
+              <li className="sm:hidden">
+                <Link
+                  to="/signup"
+                  className="block rounded-full px-4 py-3 text-sm font-medium tracking-wide text-gold-500 hover:bg-white/10"
+                >
+                  Sign up
+                </Link>
+              </li>
+            )}
           </ul>
         </nav>
 
@@ -124,14 +137,25 @@ export function Header() {
               <LogOut size={20} aria-hidden="true" />
             </button>
           ) : (
-            <Link to="/login" className={iconLink} aria-label="Log in">
-              <User size={20} aria-hidden="true" />
-            </Link>
+            <>
+              <Link to="/login" className={cn(iconLink, 'sm:hidden')} aria-label="Log in">
+                <User size={20} aria-hidden="true" />
+              </Link>
+              <Link
+                to="/login"
+                className="ml-2 hidden rounded-full px-4 py-2 text-sm font-medium text-gold-100 transition-colors hover:bg-white/10 sm:block"
+              >
+                Log in
+              </Link>
+              <ButtonLink to="/signup" size="sm" className="ml-1 hidden h-10 px-5 sm:inline-flex">
+                Sign up
+              </ButtonLink>
+            </>
           )}
           <button
             ref={toggleRef}
             type="button"
-            className={cn(iconLink, 'md:hidden')}
+            className={cn(iconLink, 'lg:hidden')}
             aria-expanded={open}
             aria-controls="primary-nav"
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -140,7 +164,7 @@ export function Header() {
             {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
         </div>
-      </Container>
+      </div>
     </header>
   )
 }
