@@ -31,7 +31,7 @@ await sharp('assets-src/home/floral-gold.png')
   .toFile('src/assets/home/floral-gold.webp')
 
 // The Viora bottle in the hero, from the cut-out made by scripts/cut-out-viora.mjs.
-for (const width of [280, 540]) {
+for (const width of [280, 400, 540]) {
   const bottle = sharp('assets-src/home/viora-bottle-full.png').resize({ width })
   await bottle
     .clone()
