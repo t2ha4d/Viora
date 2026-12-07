@@ -19,15 +19,12 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { absoluteUrl } from '@/lib/site'
 import { formatPrice } from '@/lib/format'
+import { hasWhiteBackground } from '@/lib/productImage'
 import { enterDelay, staggerDelay } from '@/lib/motion'
 import { useCartDrawer } from '@/store/cartDrawerStore'
 import { useCartStore } from '@/store/cartStore'
 import type { Product } from '@/types'
 import NotFoundPage from './NotFoundPage'
-
-// Photos with a white background instead of a transparent one. Multiplying them with the page
-// colour hides the white square until the files are replaced.
-const WHITE_BACKGROUND = new Set(['burberry-her-elixir'])
 
 const genderLabel = { men: 'For him', women: 'For her', unisex: 'Unisex' } as const
 
@@ -115,7 +112,8 @@ function ProductDetail({ product }: { product: Product }) {
         <div className="animate-rise self-start">
           <ProductZoom
             className="mx-auto w-full max-w-md bg-ivory"
-            layerClassName={WHITE_BACKGROUND.has(product.slug) ? 'mix-blend-multiply' : undefined}
+            // Multiplying with the page colour hides a white background.
+            layerClassName={hasWhiteBackground(product.slug) ? 'mix-blend-multiply' : undefined}
           >
             <ProductImage
               product={product}

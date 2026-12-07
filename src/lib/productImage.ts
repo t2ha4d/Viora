@@ -27,3 +27,8 @@ export function getProductImage(slug: string): ProductImageUrls {
     srcSet: variants.map((v) => `${v.url} ${v.width}w`).join(', '),
   }
 }
+
+// Photos with a white background instead of a transparent one, until the files are replaced.
+const WHITE_BACKGROUND = new Set(['burberry-her-elixir'])
+
+export const hasWhiteBackground = (slug: string) => WHITE_BACKGROUND.has(slug)
