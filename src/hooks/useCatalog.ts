@@ -8,6 +8,13 @@ import type { Product } from '@/types'
 export const useBrands = () =>
   useQuery({ queryKey: ['brands'], queryFn: () => productService.getBrands(), staleTime: Infinity })
 
+export const useIngredients = () =>
+  useQuery({
+    queryKey: ['ingredients'],
+    queryFn: () => productService.getIngredients(),
+    staleTime: Infinity,
+  })
+
 export const useProducts = (filters?: Partial<CatalogFilters>) =>
   useQuery({
     queryKey: ['products', filters ?? null],

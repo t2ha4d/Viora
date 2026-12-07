@@ -1,8 +1,16 @@
 import { brands, brandsById } from '@/data/brands'
+import { ingredientList } from '@/data/ingredients'
 import { catalog } from '@/data/products'
-import { applyFilters, DEFAULT_FILTERS, relatedProducts, type CatalogFilters } from '@/lib/catalog'
+import {
+  applyFilters,
+  DEFAULT_FILTERS,
+  productsWithNote,
+  relatedProducts,
+  type CatalogFilters,
+} from '@/lib/catalog'
+import { getIngredientImage } from '@/lib/ingredientImage'
 import { getProductImage } from '@/lib/productImage'
-import type { Brand, Product } from '@/types'
+import type { Brand, Ingredient, Product } from '@/types'
 import { respond } from './mock'
 
 /**
@@ -18,6 +26,7 @@ export interface ProductService {
   getNewArrivals(limit?: number): Promise<Product[]>
   getRelatedProducts(product: Product, limit?: number): Promise<Product[]>
   getBrands(): Promise<Brand[]>
+  getIngredients(): Promise<Ingredient[]>
 }
 
 const products: Product[] = catalog.map((p) => {
@@ -33,6 +42,14 @@ const localProductService: ProductService = {
   getNewArrivals: (limit = 4) => respond(products.filter((p) => p.isNew).slice(0, limit)),
   getRelatedProducts: (product, limit) => respond(relatedProducts(products, product, limit)),
   getBrands: () => respond([...brands]),
+  getIngredients: () =>
+    respond(
+      ingredientList.map((i) => ({
+        ...i,
+        ...getIngredientImage(i.id),
+        products: productsWithNote(products, i.name),
+      })),
+    ),
 }
 
 export const productService: ProductService = localProductService

@@ -51,6 +51,17 @@ export interface Product {
   isNew: boolean
 }
 
+/** A signature ingredient and the perfumes whose notes include it. */
+export interface Ingredient {
+  id: string
+  name: string
+  description: string
+  /** Optional photo URL; the UI draws a backdrop of its own without one. */
+  image?: string
+  imageSrcSet?: string
+  products: Product[]
+}
+
 export interface CartItem {
   productId: string
   ml: number

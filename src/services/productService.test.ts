@@ -42,6 +42,22 @@ describe('productService', () => {
     expect(related.some((p) => p.id === first.id)).toBe(false)
   })
 
+  it('links every signature ingredient to perfumes that really list it', async () => {
+    const ingredients = await productService.getIngredients()
+    expect(ingredients.map((i) => i.name)).toEqual([
+      'Saffron',
+      'Rose',
+      'Vanilla',
+      'Sandalwood',
+      'Leather',
+    ])
+    for (const { name, products } of ingredients) {
+      expect(products.length).toBeGreaterThan(0)
+      for (const p of products)
+        expect([...p.notes.top, ...p.notes.heart, ...p.notes.base]).toContain(name)
+    }
+  })
+
   it('lists every brand that has products', async () => {
     const brands = await productService.getBrands()
     const used = new Set(catalog.map((p) => p.brandId))

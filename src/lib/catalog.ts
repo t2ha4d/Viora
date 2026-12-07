@@ -128,6 +128,13 @@ export function countActiveFilters(f: CatalogFilters): number {
   return f.brands.length + single.filter((value) => value !== null).length
 }
 
+export function productsWithNote(products: Product[], note: string): Product[] {
+  const wanted = note.toLowerCase()
+  return products.filter((p) =>
+    [...p.notes.top, ...p.notes.heart, ...p.notes.base].some((n) => n.toLowerCase() === wanted),
+  )
+}
+
 /** Same-brand products first, then same-gender ones, never the product itself. */
 export function relatedProducts(products: Product[], product: Product, limit = 4): Product[] {
   const others = products.filter((p) => p.id !== product.id)

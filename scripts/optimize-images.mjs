@@ -59,6 +59,19 @@ for (const stage of ['floral', 'woody', 'oriental']) {
     .toFile(`src/assets/home/story-${stage}.webp`)
 }
 
+// Optional ingredient photos (assets-src/ingredients/<id>.jpg), in two widths.
+for (const id of ['saffron', 'rose', 'vanilla', 'sandalwood', 'leather']) {
+  const source = `assets-src/ingredients/${id}.jpg`
+  if (!existsSync(source)) continue
+  out('src/assets/ingredients')
+  for (const width of [800, 1600]) {
+    await sharp(source)
+      .resize({ width, height: Math.round(width * 0.625), fit: 'cover' })
+      .webp({ quality: 72 })
+      .toFile(`src/assets/ingredients/${id}-${width}.webp`)
+  }
+}
+
 // Logo: trim the transparent margins (the original is mostly empty canvas), 2x for the header.
 const logo = sharp('assets-src/logo.png').trim()
 const { width, height } = await logo
