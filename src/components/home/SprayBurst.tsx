@@ -12,7 +12,6 @@ interface Particle {
 
 /** Air resistance: the higher, the sooner droplets stop and hang in the air. */
 const DRAG = 3.2
-const GRAVITY = 60
 
 function createSprite() {
   const sprite = document.createElement('canvas')
@@ -71,12 +70,14 @@ export function SprayBurst({ onDone }: { onDone: () => void }) {
       canvas.height = bounds.height * ratio
       context.scale(ratio, ratio)
 
-      // Phones get fewer particles, aimed down towards the text under the bottle.
+      // Both versions carry the mist across the title. Phones get fewer particles, which fall
+      // faster to reach the text under the bottle.
       const wide = bounds.width >= 1024
       const nozzle = findNozzle(bottle, wide ? 0.157 : 0)
       const particles = wide
-        ? createParticles(220, 0.08, 1, bounds.width * 0.5)
-        : createParticles(80, 0.5, 1.9, bounds.width * 0.55)
+        ? createParticles(220, 0.22, 0.9, bounds.width * 0.6)
+        : createParticles(80, 0.2, 1.5, bounds.width * 0.5)
+      const gravity = wide ? 60 : 280
       const sprite = createSprite()
       let begun = 0
 
@@ -90,7 +91,7 @@ export function SprayBurst({ onDone }: { onDone: () => void }) {
           if (age < 0 || age > p.life) continue
           const travel = (1 - Math.exp(-DRAG * age)) / DRAG
           const x = nozzle.x - bounds.left + p.vx * travel
-          const y = nozzle.y - bounds.top + p.vy * travel + GRAVITY * age * age
+          const y = nozzle.y - bounds.top + p.vy * travel + gravity * age * age
           const progress = age / p.life
           const radius = p.radius * (0.3 + progress)
           context.globalAlpha = p.alpha * (1 - progress)
