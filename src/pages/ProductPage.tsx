@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { FragranceNotes } from '@/components/product/FragranceNotes'
 import { ProductImage } from '@/components/product/ProductImage'
 import { ProductCard } from '@/components/product/ProductCard'
+import { ProductZoom } from '@/components/product/ProductZoom'
 import { SizeSelector } from '@/components/product/SizeSelector'
 import { Reveal } from '@/components/motion/Reveal'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
@@ -17,12 +18,17 @@ import { useProduct, useRelatedProducts } from '@/hooks/useCatalog'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { absoluteUrl } from '@/lib/site'
+import { cn } from '@/lib/cn'
 import { formatPrice } from '@/lib/format'
 import { enterDelay, staggerDelay } from '@/lib/motion'
 import { useCartDrawer } from '@/store/cartDrawerStore'
 import { useCartStore } from '@/store/cartStore'
 import type { Product } from '@/types'
 import NotFoundPage from './NotFoundPage'
+
+// Photos with a white background instead of a transparent one. Multiplying them with the page
+// colour hides the white square until the files are replaced.
+const WHITE_BACKGROUND = new Set(['burberry-her-elixir'])
 
 const genderLabel = { men: 'For him', women: 'For her', unisex: 'Unisex' } as const
 
@@ -106,16 +112,26 @@ function ProductDetail({ product }: { product: Product }) {
       </Container>
 
       <Container className="grid gap-10 pb-16 lg:grid-cols-2 lg:gap-16">
-        <div className="animate-rise self-start overflow-hidden rounded-3xl border border-gold-300/70 bg-white p-8 sm:p-12">
-          <ProductImage
-            product={product}
-            sizes="(min-width: 1024px) 420px, 80vw"
-            alt={`${brand.name} ${product.name} ${product.concentration} bottle`}
-            fetchPriority="high"
-            className="mx-auto aspect-square w-full max-w-md object-contain transition-transform duration-(--motion-base)"
-            // The bottle grows and shrinks with the chosen size.
-            style={{ transform: `scale(${bottleScale(product, size.ml)})` }}
-          />
+        {/* No frame: the bottle stands directly on the page. */}
+        <div className="animate-rise self-start">
+          <ProductZoom className="mx-auto w-full max-w-md bg-ivory">
+            <ProductImage
+              product={product}
+              sizes="(min-width: 1024px) 448px, 90vw"
+              alt={`${brand.name} ${product.name} ${product.concentration} bottle`}
+              fetchPriority="high"
+              className={cn(
+                'aspect-square w-full object-contain transition-transform duration-(--motion-base)',
+                WHITE_BACKGROUND.has(product.slug) && 'mix-blend-multiply',
+              )}
+              // The bottle grows and shrinks with the chosen size.
+              style={{ transform: `scale(${bottleScale(product, size.ml)})` }}
+            />
+          </ProductZoom>
+          <p aria-hidden="true" className="mt-3 text-center text-sm text-neutral-600">
+            <span className="pointer-coarse:hidden">Hover to zoom</span>
+            <span className="hidden pointer-coarse:inline">Tap to zoom, drag to look around</span>
+          </p>
         </div>
 
         <div>
