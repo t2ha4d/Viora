@@ -90,7 +90,9 @@ function Ribbon({ brands, bottles }: { brands: Brand[]; bottles: Map<string, Pro
   }, [duration])
 
   useEffect(() => {
-    if (hovered || stopped || focused) animation.current?.pause()
+    // While a link has focus the row is placed by hand; touching the animation would undo that.
+    if (focused) return
+    if (hovered || stopped) animation.current?.pause()
     else animation.current?.play()
   }, [hovered, stopped, focused])
 
