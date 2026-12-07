@@ -10,6 +10,8 @@ const appRouter = createBrowserRouter([
   {
     path: '/',
     Component: Layout,
+    // Nothing to show for the instant the first page's chunk is loading.
+    HydrateFallback: () => null,
     children: [
       { index: true, lazy: page(() => import('@/pages/HomePage')) },
       { path: 'collection', lazy: page(() => import('@/pages/CollectionPage')) },
