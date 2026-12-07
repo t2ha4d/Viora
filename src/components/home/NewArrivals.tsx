@@ -1,16 +1,16 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Reveal } from '@/components/motion/Reveal'
-import { ProductCard } from '@/components/product/ProductCard'
 import { ErrorMessage } from '@/components/ui/ErrorMessage'
 import { ProductCardSkeleton } from '@/components/ui/Skeleton'
 import { useNewArrivals } from '@/hooks/useCatalog'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { PinnedRail, SwipeRail } from './ArrivalsRail'
 import { CINEMATIC_QUERY } from './featured'
+import { RunwayCard } from './RunwayCard'
 
 const COUNT = 6
-const item = 'flex w-[70%] shrink-0 snap-start sm:w-64 lg:w-[clamp(15rem,34svh,19rem)]'
+const item = 'flex w-[70%] shrink-0 snap-center sm:w-64 lg:w-[clamp(14rem,33svh,18.5rem)]'
 
 export function NewArrivals() {
   const cinematic = useMediaQuery(CINEMATIC_QUERY)
@@ -42,12 +42,16 @@ export function NewArrivals() {
       {isPending
         ? Array.from({ length: COUNT }, (_, i) => (
             <li key={i} className={item}>
-              <ProductCardSkeleton />
+              <div className="flex w-full">
+                <ProductCardSkeleton />
+              </div>
             </li>
           ))
         : data?.map((p) => (
             <li key={p.id} className={item}>
-              <ProductCard product={p} />
+              <div className="runway-stage flex w-full">
+                <RunwayCard product={p} />
+              </div>
             </li>
           ))}
     </Rail>
