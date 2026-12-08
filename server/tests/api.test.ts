@@ -19,6 +19,7 @@ describe('API', () => {
     const res = await request(app()).get('/api/brands')
     expect(res.status).toBe(200)
     expect(res.body[0].id).toBe('dior')
+    expect(res.headers['x-content-type-options']).toBe('nosniff')
     expect(res.headers['cache-control']).toContain('s-maxage=300')
   })
 

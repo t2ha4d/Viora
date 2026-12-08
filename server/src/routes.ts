@@ -1,6 +1,11 @@
-import { Router, type ErrorRequestHandler, type Express } from 'express'
-import helmet from 'helmet'
+import { Router, type ErrorRequestHandler, type Express, type RequestHandler } from 'express'
+import helmetImport from 'helmet'
 import type { Catalog } from './catalog.js'
+
+// helmet ships two type files. Vercel's build reads the CommonJS one, where the function appears
+// under `.default`; at run time the ES module's default import is the function itself.
+const helmet = ((helmetImport as { default?: unknown }).default ??
+  helmetImport) as () => RequestHandler
 
 function catalogRoutes(catalog: Catalog) {
   const router = Router()
