@@ -5,10 +5,12 @@ import { prismaCatalog } from './catalog.js'
 import { authSettings } from './config.js'
 import { createPrisma } from './db.js'
 import { registerRoutes } from './routes.js'
+import { prismaShopStore } from './shop/store.js'
 
 const prisma = createPrisma()
 
 export default registerRoutes(express(), {
   catalog: prismaCatalog(prisma),
   auth: { store: prismaAuthStore(prisma), ...authSettings() },
+  shop: prismaShopStore(prisma),
 })

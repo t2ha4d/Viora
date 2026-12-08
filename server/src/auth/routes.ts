@@ -1,6 +1,6 @@
-import cookieParser from 'cookie-parser'
-import { json, Router, type Request, type RequestHandler, type Response } from 'express'
+import { Router, type Request, type Response } from 'express'
 import { z } from 'zod'
+import { parse, privateRoute, SESSION_COOKIE, sessionUser, tokenOf } from '../guards.js'
 import { hashPassword, newSessionToken, sha256, verifyPassword } from './crypto.js'
 import type { AuthStore, UserRecord } from './store.js'
 
@@ -11,8 +11,6 @@ export interface AuthOptions {
   secureCookies: boolean
   clientIp: (req: Request) => string
 }
-
-export const SESSION_COOKIE = 'viora_session'
 
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
@@ -43,31 +41,7 @@ const signupBody = z.object({
 const loginBody = z.object({ email, password, remember: z.boolean().default(false) })
 const deleteBody = z.object({ password })
 
-/** Parses the body, or answers 400 and returns undefined. */
-function parse<T>(schema: z.ZodType<T>, req: Request, res: Response): T | undefined {
-  const result = schema.safeParse(req.body ?? {})
-  if (result.success) return result.data
-  res.status(400).json({ message: result.error.issues[0].message })
-}
-
 const publicUser = ({ name, email }: UserRecord) => ({ name, email })
-
-/**
- * Refuses changes sent by another website (CSRF). Browsers set Origin themselves, and a page
- * cannot forge it.
- */
-function sameSiteOnly(origins: string[]): RequestHandler {
-  const patterns = origins.map(
-    (origin) =>
-      new RegExp(`^${origin.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[a-z0-9-]+')}$`),
-  )
-  return (req, res, next) => {
-    const origin = req.get('origin')
-    if (req.method === 'GET' || req.method === 'HEAD') return next()
-    if (origin && patterns.some((p) => p.test(origin))) return next()
-    res.status(403).json({ message: 'This request is not allowed.' })
-  }
-}
 
 export function authRoutes({ store, origins, secureCookies, clientIp }: AuthOptions) {
   const router = Router()
@@ -78,22 +52,7 @@ export function authRoutes({ store, origins, secureCookies, clientIp }: AuthOpti
     path: '/api',
   } as const
 
-  router.use((_req, res, next) => {
-    // Personal answers must never be kept by a CDN or a shared cache.
-    res.set('Cache-Control', 'no-store')
-    next()
-  })
-  router.use(sameSiteOnly(origins), json({ limit: '10kb' }), cookieParser())
-
-  const tokenOf = (req: Request): string | undefined => {
-    const value: unknown = req.cookies?.[SESSION_COOKIE]
-    return typeof value === 'string' && value ? value : undefined
-  }
-
-  const sessionUser = async (req: Request) => {
-    const token = tokenOf(req)
-    return token ? store.findSessionUser(sha256(token)) : null
-  }
+  router.use(privateRoute(origins))
 
   async function startSession(req: Request, res: Response, userId: string, remember: boolean) {
     const previous = tokenOf(req)
@@ -158,14 +117,14 @@ export function authRoutes({ store, origins, secureCookies, clientIp }: AuthOpti
   })
 
   router.get('/me', async (req, res) => {
-    const user = await sessionUser(req)
+    const user = await sessionUser(store, req)
     if (!user && tokenOf(req)) res.clearCookie(SESSION_COOKIE, cookie)
     res.json({ user: user ? publicUser(user) : null })
   })
 
   // Deleting asks for the password again: an unattended open session is not enough.
   router.delete('/me', async (req, res) => {
-    const user = await sessionUser(req)
+    const user = await sessionUser(store, req)
     if (!user) return void res.status(401).json({ message: 'Please log in again.' })
     const body = parse(deleteBody, req, res)
     if (!body) return

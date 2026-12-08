@@ -5,6 +5,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo'
 import { useAuthStore } from '@/store/authStore'
 import { useCartCount } from '@/store/cartStore'
+import { settleCart } from '@/store/cartSync'
 import { useSurfaceTone } from '@/hooks/useSurfaceTone'
 import { cn } from '@/lib/cn'
 import { authService } from '@/services'
@@ -163,9 +164,12 @@ export function Header() {
                 title={`Log out ${user.name}`}
                 onClick={() => {
                   // Shown as logged out only once the server has ended the session.
-                  authService.logout().then(signOut, () => {
-                    window.alert('We could not log you out. Please try again.')
-                  })
+                  // Pending cart changes are sent first, while the session still exists.
+                  settleCart()
+                    .then(() => authService.logout())
+                    .then(signOut, () => {
+                      window.alert('We could not log you out. Please try again.')
+                    })
                 }}
               >
                 <LogOut size={20} aria-hidden="true" />

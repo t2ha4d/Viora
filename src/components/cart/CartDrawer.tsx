@@ -5,7 +5,8 @@ import { ProductImage } from '@/components/product/ProductImage'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { QuantityStepper } from '@/components/ui/QuantityStepper'
 import { useProductsByIds } from '@/hooks/useCatalog'
-import { buildLines, summarize } from '@/lib/cart'
+import { useQuote } from '@/hooks/useQuote'
+import { buildLines } from '@/lib/cart'
 import { formatPrice } from '@/lib/format'
 import { useCartDrawer } from '@/store/cartDrawerStore'
 import { useCartStore } from '@/store/cartStore'
@@ -49,8 +50,9 @@ function DrawerContent() {
   const { setQuantity, removeItem } = useCartStore.getState()
   const ids = useMemo(() => [...new Set(items.map((i) => i.productId))], [items])
   const { data: products } = useProductsByIds(ids)
+  const { data: quote } = useQuote(items)
   const lines = buildLines(items, products ?? [])
-  const { subtotal } = summarize(lines)
+  const subtotal = items.length > 0 ? quote?.subtotal : 0
 
   return (
     <div className="flex h-full flex-col">
@@ -72,8 +74,11 @@ function DrawerContent() {
         <p className="flex-1 p-8 text-center text-neutral-700">Your cart is empty.</p>
       ) : (
         <ul className="flex-1 divide-y divide-gold-300/60 overflow-y-auto px-5">
-          {lines.map(({ item, product, lineTotal }) =>
-            product ? (
+          {lines.map(({ item, product }) => {
+            const lineTotal = quote?.lines.find(
+              (l) => l.productId === item.productId && l.ml === item.ml,
+            )?.lineTotal
+            return product ? (
               <li key={`${item.productId}-${item.ml}`} className="flex animate-fade-up gap-4 py-4">
                 <ProductImage
                   product={product}
@@ -83,7 +88,9 @@ function DrawerContent() {
                 <div className="min-w-0 flex-1">
                   <div className="flex justify-between gap-3">
                     <p className="font-semibold leading-snug">{product.name}</p>
-                    <p className="font-semibold">{formatPrice(lineTotal)}</p>
+                    <p className="font-semibold">
+                      {lineTotal === undefined ? '…' : formatPrice(lineTotal)}
+                    </p>
                   </div>
                   <p className="text-sm text-neutral-700">
                     {product.brand.name} · {item.ml} ml
@@ -104,15 +111,15 @@ function DrawerContent() {
                   </div>
                 </div>
               </li>
-            ) : null,
-          )}
+            ) : null
+          })}
         </ul>
       )}
 
       <div className="space-y-3 border-t border-gold-300/70 p-5">
         <p className="flex justify-between text-lg font-semibold">
           <span>Subtotal</span>
-          <span>{formatPrice(subtotal)}</span>
+          <span>{subtotal === undefined ? '…' : formatPrice(subtotal)}</span>
         </p>
         <ButtonLink to="/cart" size="lg" className="w-full" onClick={hide}>
           View cart

@@ -46,6 +46,7 @@ model Product {
   /// "Featured" order.
   position      Int
   sizes         ProductSize[]
+  cartItems     CartItem[]
 
   @@index([brandId])
   @@map("products")
@@ -72,14 +73,16 @@ model Ingredient {
 }
 
 model User {
-  id           String    @id @default(uuid())
+  id           String     @id @default(uuid())
   name         String
   /// Always stored in lower case.
-  email        String    @unique
+  email        String     @unique
   /// argon2id; the password itself is never stored.
-  passwordHash String    @map("password_hash")
-  createdAt    DateTime  @default(now()) @map("created_at")
+  passwordHash String     @map("password_hash")
+  createdAt    DateTime   @default(now()) @map("created_at")
   sessions     Session[]
+  cartItems    CartItem[]
+  orders       Order[]
 
   @@map("users")
 }
@@ -105,4 +108,61 @@ model LoginAttempt {
 
   @@index([key, createdAt])
   @@map("login_attempts")
+}
+
+/// A logged in visitor's cart. It points at the product and not at its size rows, because the seed
+/// replaces those; a size that is gone is simply priced as unavailable.
+model CartItem {
+  userId    String  @map("user_id")
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String  @map("product_id")
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  ml        Int
+  quantity  Int
+  /// The order the items were added in.
+  position  Int
+
+  @@id([userId, productId, ml])
+  @@map("cart_items")
+}
+
+model PromoCode {
+  /// Upper case.
+  code    String @id
+  percent Int
+
+  @@map("promo_codes")
+}
+
+/// A demo order: nothing is charged or shipped.
+model Order {
+  id            Int         @id @default(autoincrement())
+  userId        String      @map("user_id")
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  promoCode     String?     @map("promo_code")
+  subtotalCents Int         @map("subtotal_cents")
+  discountCents Int         @map("discount_cents")
+  shippingCents Int         @map("shipping_cents")
+  totalCents    Int         @map("total_cents")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  items         OrderItem[]
+
+  @@index([userId])
+  @@map("orders")
+}
+
+/// What was bought, as it was then. No link to the product, so history survives catalogue changes.
+model OrderItem {
+  id        Int    @id @default(autoincrement())
+  orderId   Int    @map("order_id")
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String @map("product_id")
+  name      String
+  brand     String
+  ml        Int
+  quantity  Int
+  unitCents Int    @map("unit_cents")
+
+  @@index([orderId])
+  @@map("order_items")
 }

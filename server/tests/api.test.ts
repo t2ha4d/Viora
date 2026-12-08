@@ -3,6 +3,7 @@ import request from 'supertest'
 import { describe, expect, it, vi } from 'vitest'
 import { toProductDto, type Catalog } from '../src/catalog.js'
 import { registerRoutes } from '../src/routes.js'
+import { memoryShop } from './memoryShop.js'
 import { memoryAuth } from './memoryStore.js'
 
 const fake: Catalog = {
@@ -13,7 +14,11 @@ const fake: Catalog = {
   ingredients: async () => [],
 }
 const app = (overrides: Partial<Catalog> = {}) =>
-  registerRoutes(express(), { catalog: { ...fake, ...overrides }, auth: memoryAuth() })
+  registerRoutes(express(), {
+    catalog: { ...fake, ...overrides },
+    auth: memoryAuth(),
+    shop: memoryShop(),
+  })
 
 describe('API', () => {
   it('serves brands with a CDN cache header', async () => {

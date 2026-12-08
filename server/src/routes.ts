@@ -2,6 +2,8 @@ import { Router, type ErrorRequestHandler, type Express, type RequestHandler } f
 import helmetImport from 'helmet'
 import { authRoutes, type AuthOptions } from './auth/routes.js'
 import type { Catalog } from './catalog.js'
+import { shopRoutes } from './shop/routes.js'
+import type { ShopStore } from './shop/store.js'
 
 // helmet ships two type files. Vercel's build reads the CommonJS one, where the function appears
 // under `.default`; at run time the ES module's default import is the function itself.
@@ -39,12 +41,13 @@ const handleError: ErrorRequestHandler = (error, _req, res, next) => {
 
 export function registerRoutes(
   app: Express,
-  { catalog, auth }: { catalog: Catalog; auth: AuthOptions },
+  { catalog, auth, shop }: { catalog: Catalog; auth: AuthOptions; shop: ShopStore },
 ): Express {
   app.use(helmet())
   app.get('/api/health', (_req, res) => void res.json({ ok: true }))
   app.use('/api/auth', authRoutes(auth))
   app.use('/api', catalogRoutes(catalog))
+  app.use('/api', shopRoutes({ store: shop, auth: auth.store, origins: auth.origins }))
   app.use((_req, res) => void res.status(404).json({ message: 'Not found.' }))
   app.use(handleError)
   return app

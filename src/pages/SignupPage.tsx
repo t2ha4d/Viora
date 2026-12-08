@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Mail, User } from 'lucide-react'
 import { useForm } from 'react-hook-form'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { Button } from '@/components/ui/Button'
 import { Checkbox } from '@/components/ui/Checkbox'
@@ -15,6 +15,8 @@ import { useAuthStore } from '@/store/authStore'
 export default function SignupPage() {
   usePageMeta({ title: 'Sign up', noindex: true })
   const navigate = useNavigate()
+  const location = useLocation()
+  const redirectTo = (location.state as { from?: string } | null)?.from ?? '/'
   const { user, signIn } = useAuthStore()
 
   const {
@@ -28,12 +30,12 @@ export default function SignupPage() {
     defaultValues: { name: '', email: '', password: '', confirmPassword: '', demoAck: false },
   })
 
-  if (user) return <Navigate to="/" replace />
+  if (user) return <Navigate to={redirectTo} replace />
 
   const onSubmit = async (values: SignupValues) => {
     try {
       signIn(await authService.signup(values))
-      navigate('/', { replace: true })
+      navigate(redirectTo, { replace: true })
     } catch (error) {
       setError('root', {
         message:
@@ -49,7 +51,11 @@ export default function SignupPage() {
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-gold-300 underline underline-offset-4">
+          <Link
+            to="/login"
+            state={location.state}
+            className="font-semibold text-gold-300 underline underline-offset-4"
+          >
             Log in
           </Link>
         </>
