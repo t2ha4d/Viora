@@ -230,7 +230,7 @@ On the mobile profile the home page transfers 387 KB, with Largest Contentful Pa
 | Storefront     | repository     | `VITE_API_BASE_URL=/api`, `VITE_SITE_URL` |
 | API            | `server`       | `DATABASE_URL`, `APP_ORIGINS`             |
 
-The root `vercel.json` forwards `/api/*` to the API's address (change it if you deploy your own) and sends every other path to the app, so inner links open directly. Without `VITE_SITE_URL` the sitemap and `robots.txt` carry a placeholder domain. Migrations are applied from a developer machine with `npm run db:deploy`.
+The root `vercel.json` forwards `/api/*` by host name: the public address reaches the live API, and every other address (previews) reaches a staging API with its own database branch. Change both if you deploy your own. The same file sends every other path to the app, so inner links open directly. Without `VITE_SITE_URL` the sitemap and `robots.txt` carry a placeholder domain. Migrations are applied from a developer machine with `npm run db:deploy`.
 
 ## Not implemented
 
