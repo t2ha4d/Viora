@@ -1,0 +1,6 @@
+# Never upload local secrets or build leftovers with `vercel` from this folder.
+.env
+.env.*
+!.env.example
+node_modules
+src/generated
