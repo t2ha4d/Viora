@@ -2,7 +2,7 @@
 
 A full-stack luxury perfume storefront: a **React and TypeScript** front end, an **Express** REST API and a **PostgreSQL** database through **Prisma**. Browse 15 fragrances, filter and search them, take a three-question scent quiz, and manage a persistent cart with a promo code. The gold and navy identity comes from the original student project this one grew out of.
 
-**Live demo: [viora-one-steel.vercel.app](https://viora-one-steel.vercel.app)**
+**Live demo: [vioraperfumy.vercel.app](https://vioraperfumy.vercel.app)**
 
 > **This is a non-commercial demo project, not a real store.**
 >
