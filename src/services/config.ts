@@ -1,6 +1,6 @@
 /**
- * Where the data comes from. Services read from local files today; when a backend exists,
- * set VITE_API_BASE_URL and swap the implementation behind each service interface.
+ * Where the data comes from. With VITE_API_BASE_URL set, the catalogue comes from the API
+ * (server/); the other services are still local demos.
  */
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
 

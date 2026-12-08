@@ -1,0 +1,12 @@
+{
+  // The seed script and tests also read the storefront's data files, which use bundler imports.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "paths": { "@/*": ["../src/*"] }
+  },
+  "include": ["prisma/seed.ts", "prisma.config.ts", "tests"]
+}
