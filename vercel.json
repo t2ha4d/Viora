@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "has": [{ "type": "host", "value": "viora-one-steel.vercel.app" }],
+      "has": [{ "type": "host", "value": "vioraperfumy.vercel.app" }],
       "destination": "https://viora-api.vercel.app/api/:path*"
     },
     { "source": "/api/:path*", "destination": "https://viora-api-staging.vercel.app/api/:path*" },
