@@ -1,6 +1,6 @@
 # Viora
 
-A full-stack luxury perfume storefront: a **React and TypeScript** front end, an **Express** REST API and a **PostgreSQL** database through **Prisma**. Browse 15 fragrances, filter and search them, take a three-question scent quiz, and manage a persistent cart with a promo code. The gold and navy identity comes from the original student project this one grew out of.
+A full-stack luxury perfume storefront: a **React and TypeScript** front end, an **Express** REST API and a **PostgreSQL** database through **Prisma**. Browse 15 fragrances, filter and search them, take a three-question scent quiz, keep a cart with your account and place demo orders. The gold and navy identity comes from the original student project this one grew out of.
 
 **Live demo: [vioraperfumy.vercel.app](https://vioraperfumy.vercel.app)**
 
@@ -8,7 +8,7 @@ A full-stack luxury perfume storefront: a **React and TypeScript** front end, an
 >
 > - **The data is illustrative.** Prices, sizes, ratings, review counts, descriptions, notes and testimonials are made up for the demo.
 > - **Accounts are real, but this is still a demo: do not use a real password.** Passwords are stored only as argon2 hashes, there is no email verification or password reset, and you can delete your account at any time. (Run without a backend, login is simulated.)
-> - **There is no checkout.** The cart is real; paying is not. The promo code `VIORA10` is a demo.
+> - **Orders are simulated.** There is no payment step and no card field; nothing is charged or shipped. The promo code `VIORA10` is a demo.
 > - Product images, brand names and logos belong to their respective owners and are used here for demonstration only ([logo sources](src/assets/brands/SOURCES.md)). The Viora bottle is a fictional product; its pictures are AI-generated renders.
 
 |                       Desktop                        |                       Mobile                       |
@@ -43,7 +43,7 @@ flowchart LR
 
 - **Two Vercel projects, one repository.** The storefront is built from the root and the API from `server/`.
 - **One origin for the browser.** The storefront forwards `/api/*` to the API, so there is no CORS setup.
-- **What comes from the database:** brands, products with their sizes and prices, signature ingredients, accounts and sessions. Product photos ship with the front end. Cart, promo code and the preferences form still run in the browser.
+- **What comes from the database:** brands, products with their sizes and prices, signature ingredients, accounts and sessions, saved carts, promo codes and orders. Product photos ship with the front end. A visitor's cart and the preferences form stay in the browser.
 
 | Endpoint                | Returns                                 |
 | ----------------------- | --------------------------------------- |
@@ -56,6 +56,12 @@ flowchart LR
 | `POST /api/auth/logout` | ends it                                 |
 | `GET /api/auth/me`      | the logged-in user, or `null`           |
 | `DELETE /api/auth/me`   | deletes the account (password required) |
+| `POST /api/quote`       | prices, discount and shipping for items |
+| `GET /api/cart`         | the saved cart (login required)         |
+| `PUT /api/cart`         | replaces it                             |
+| `POST /api/cart/merge`  | adds a visitor's cart to it             |
+| `POST /api/orders`      | turns the saved cart into a demo order  |
+| `GET /api/orders`       | your latest orders                      |
 
 ## Features
 
@@ -63,7 +69,8 @@ flowchart LR
 
 - **Collection** with text search (name, brand, concentration, scent family, notes), filters for brand, gender, scent family and price, and several sort orders. Filters live in the URL, so every filtered view can be shared and the back button works.
 - **Product pages** with a size selector, image zoom, the fragrance pyramid (top, heart, base notes) and related products.
-- **Cart** in a side drawer and on its own page, persisted in `localStorage` and synced across tabs, with a free-shipping threshold and a promo code. Prices and discounts are never read from storage.
+- **Cart** in a side drawer and on its own page, with a free-shipping threshold and a promo code. A visitor's cart lives in `localStorage` and syncs across tabs; after login it is merged into the account's cart.
+- **Demo orders** with no payment step, listed on the account page.
 - **Find my scent**, a three-question quiz that suggests three perfumes and says why.
 - **Login and signup** with schema validation, inline errors and show/hide password.
 - **Brands page**, a 404 page, loading skeletons and retryable error states.
@@ -177,16 +184,16 @@ In `.env.local`, `VITE_SITE_URL` sets the address used for canonical links, Open
 src/            front end
   components/   ui/ (design system), layout/, home/, product/, collection/, cart/, quiz/, auth/, motion/, seo/
   pages/        one file per route, lazy-loaded
-  services/     products, auth, promo codes, preferences: async contracts and their implementations
+  services/     products, auth, promo codes, cart and orders, preferences: async contracts and their implementations
   hooks/        TanStack Query hooks, URL-synced filters, page metadata
-  store/        Zustand stores (cart, auth)
+  store/        Zustand stores (cart, auth) and cart syncing
   lib/          pure logic: filtering, cart maths, quiz scoring, validation, timing constants
   data/         typed demo catalogue, brands, ingredients, testimonials (also seeds the database)
   types/        shared domain types
   assets/       generated images (originals live in assets-src/) and brand logos
 server/         REST API, with its own package.json
   prisma/       schema, migrations, seed
-  src/          Express app, routes, database access
+  src/          Express app, routes, pricing, database access
   tests/        API tests
 scripts/        image cut-out and optimisation, OG image, sitemap and robots generation
 ```
@@ -202,7 +209,10 @@ scripts/        image cut-out and optimisation, OG image, sitemap and robots gen
 - **Cached at the edge.** Catalogue responses are kept by Vercel's CDN for five minutes (and served stale while refreshing), which spares the free database. The cost is that an edit takes a few minutes to appear.
 - **Filtering stays in the browser.** With 15 products one request is enough; a large catalogue would need filtering and pagination in the API.
 - **Filters in the URL.** `parseFilters` / `toSearchParams` turn query params into a typed filter object and back, ignoring invalid values and omitting defaults. The same pure functions are unit tested.
-- **Persisted data is untrusted.** The cart store sanitises what it reads back (types, quantity range, duplicates), and prices come from the catalogue at render time, so edited storage can't change what an item costs. Only a promo code is stored; the promo service decides what it is worth.
+- **The server does the money.** The browser sends only product, size, quantity and promo code. Totals, discount and shipping are worked out from the database, so edited storage or a forged request can't change what an order costs.
+- **One cart, one order.** Changing a cart or ordering it locks the account's row, so a double click cannot create two orders.
+- **Orders keep their own copy** of names and prices, so history does not change with the catalogue.
+- **Persisted data is untrusted.** The cart store sanitises what it reads back (types, quantity range, duplicates).
 - **Scroll effects stay out of the way.** Nothing intercepts the wheel or touch. Pinned sections use `position: sticky`, and moving parts animate `transform` and `opacity`.
 - **Accessibility.** Skip link, focus moved to `<main>` after navigation, labelled form controls with `aria-invalid` / `aria-describedby`, visible focus rings, text contrast measured against the hero imagery.
 - **SEO.** Per-page title, description, canonical and Open Graph tags; JSON-LD for the organisation, products and breadcrumbs; generated sitemap and robots. `aggregateRating` is deliberately left out of the product markup because the demo ratings are invented.
@@ -221,7 +231,7 @@ On the mobile profile the home page transfers 387 KB, with Largest Contentful Pa
 
 **Accessibility:** axe-core reports no violations on 10 routes at both 375px and 1440px.
 
-**Tests:** the front end has 95 tests covering catalogue filtering and URL parsing, cart maths, discounts and sanitising, quiz scoring, validation, the cart store (including tampered and corrupt storage), the services (including failures and the API source), product titles, and the interactive components. The API has 16 tests covering the catalogue, sign up and log in, sessions, rate limiting, request origins, account deletion and error handling. GitHub Actions checks both on pushes to `main` and on pull requests.
+**Tests:** the front end has 103 tests covering catalogue filtering and URL parsing, cart maths, discounts and sanitising, quiz scoring, validation, the cart store (including tampered and corrupt storage), the services (including failures and the API source), cart syncing, product titles, and the interactive components. The API has 25 tests covering the catalogue, sign up and log in, sessions, rate limiting, request origins, account deletion, pricing, carts, orders and error handling. GitHub Actions checks both on pushes to `main` and on pull requests.
 
 ## Deploying
 
@@ -234,7 +244,7 @@ The root `vercel.json` forwards `/api/*` by host name: the public address reache
 
 ## Not implemented
 
-Email verification, password reset, a server-side cart, orders, payments and a wishlist. Cart and orders are the next phase; payment will stay simulated.
+Email verification, password reset, real payments, delivery addresses and a wishlist. Payment is simulated on purpose.
 
 ## History
 

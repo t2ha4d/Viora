@@ -7,6 +7,8 @@ interface CartState {
   items: CartItem[]
   /** The promo code in use. Its value is never stored: the promo service decides that. */
   promoCode?: string
+  /** The account whose cart this mirrors; none for a visitor. See cartSync. */
+  owner?: string
   setPromoCode: (code: string | undefined) => void
   addItem: (productId: string, ml: number, quantity?: number) => void
   setQuantity: (productId: string, ml: number, quantity: number) => void
@@ -49,15 +51,21 @@ export const useCartStore = create<CartState>()(
     {
       name: STORAGE_KEY,
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ items: state.items, promoCode: state.promoCode }),
+      partialize: (state) => ({
+        items: state.items,
+        promoCode: state.promoCode,
+        owner: state.owner,
+      }),
       // Stored data is untrusted: it may be stale (product removed) or hand-edited.
       merge: (persisted, current) => {
-        const stored = persisted as { items?: unknown; promoCode?: unknown } | undefined
+        const stored = persisted as
+          { items?: unknown; promoCode?: unknown; owner?: unknown } | undefined
         const code = stored?.promoCode
         return {
           ...current,
           items: sanitizeItems(stored?.items),
           promoCode: typeof code === 'string' && code.length <= 30 ? code : undefined,
+          owner: typeof stored?.owner === 'string' ? stored.owner : undefined,
         }
       },
     },
@@ -67,9 +75,23 @@ export const useCartStore = create<CartState>()(
 export const useCartCount = () =>
   useCartStore((state) => state.items.reduce((sum, i) => sum + i.quantity, 0))
 
-// Keep several open tabs in sync.
+let quiet = false
+
+/** Changes the cart without the change being saved to the account again. */
+export function quietly(change: () => void) {
+  quiet = true
+  try {
+    change()
+  } finally {
+    quiet = false
+  }
+}
+
+export const isQuiet = () => quiet
+
+// Keep several open tabs in sync. The tab that made the change is the one that saves it.
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
-    if (e.key === STORAGE_KEY) void useCartStore.persist.rehydrate()
+    if (e.key === STORAGE_KEY) quietly(() => void useCartStore.persist.rehydrate())
   })
 }

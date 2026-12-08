@@ -52,7 +52,11 @@ export default function LoginPage() {
       footer={
         <>
           New to Viora?{' '}
-          <Link to="/signup" className="font-semibold text-gold-300 underline underline-offset-4">
+          <Link
+            to="/signup"
+            state={location.state}
+            className="font-semibold text-gold-300 underline underline-offset-4"
+          >
             Create an account
           </Link>
         </>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ShoppingBag, Trash2 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { PromoCode } from '@/components/cart/PromoCode'
 import { AnimatedList } from '@/components/motion/AnimatedList'
 import { ProductCard } from '@/components/product/ProductCard'
@@ -13,9 +13,14 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { useProducts, useProductsByIds } from '@/hooks/useCatalog'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { usePromo } from '@/hooks/usePromo'
-import { buildLines, FREE_SHIPPING_THRESHOLD, summarize } from '@/lib/cart'
+import { useQuote } from '@/hooks/useQuote'
+import { buildLines } from '@/lib/cart'
 import { formatPrice } from '@/lib/format'
+import { ApiError } from '@/services/errors'
+import { shopService, type Order } from '@/services/shopService'
+import { useAuthStore } from '@/store/authStore'
 import { useCartStore } from '@/store/cartStore'
+import { placeOrder, retryCart, useCartSyncStore } from '@/store/cartSync'
 
 /** A few well-rated perfumes, so an empty cart is a starting point rather than a dead end. */
 function CartSuggestions() {
@@ -41,14 +46,23 @@ export default function CartPage() {
   usePageMeta({ title: 'Your cart', noindex: true })
   const items = useCartStore((s) => s.items)
   const { setQuantity, removeItem, clear } = useCartStore.getState()
-  const [notice, setNotice] = useState(false)
+  const [notice, setNotice] = useState<string>()
+  const [placing, setPlacing] = useState(false)
+  const [placed, setPlaced] = useState<Order>()
+  const navigate = useNavigate()
+  const user = useAuthStore((s) => s.user)
+  const owner = useCartStore((s) => s.owner)
+  const promoCode = useCartStore((s) => s.promoCode)
+  const syncFailed = useCartSyncStore((s) => s.failed)
 
   const ids = useMemo(() => [...new Set(items.map((i) => i.productId))], [items])
   const { data: products, isPending, isError, refetch } = useProductsByIds(ids)
 
   const lines = useMemo(() => buildLines(items, products ?? []), [items, products])
   const promo = usePromo()
-  const { subtotal, discount, shipping, total } = summarize(lines, promo?.percent)
+  const quote = useQuote(items, promoCode)
+
+  if (placed) return <OrderPlaced order={placed} />
 
   if (items.length === 0) {
     return (
@@ -66,16 +80,21 @@ export default function CartPage() {
     )
   }
 
-  if (isError) {
+  if (isError || (quote.isError && !quote.data)) {
     return (
       <Container className="py-12">
         <h1 className="mb-8 text-4xl sm:text-5xl">Your cart</h1>
-        <ErrorMessage onRetry={() => void refetch()} />
+        <ErrorMessage
+          onRetry={() => {
+            void refetch()
+            void quote.refetch()
+          }}
+        />
       </Container>
     )
   }
 
-  if (isPending) {
+  if (isPending || !quote.data) {
     return (
       <Container className="py-12" role="status" aria-label="Loading your cart">
         <h1 className="mb-8 text-4xl sm:text-5xl">Your cart</h1>
@@ -87,8 +106,30 @@ export default function CartPage() {
     )
   }
 
-  const remaining = FREE_SHIPPING_THRESHOLD - subtotal
+  const { subtotal, discount, shipping, total, freeShippingFrom } = quote.data
+  const quoted = new Map(quote.data.lines.map((l) => [`${l.productId}:${l.ml}`, l]))
+  const remaining = freeShippingFrom - subtotal
   const canCheckout = subtotal > 0
+  const ordering = shopService.online && Boolean(user)
+  // Right after login the saved cart is still being fetched.
+  const cartReady = !ordering || owner === user?.email
+
+  const checkout = async () => {
+    if (!shopService.online)
+      return setNotice('This is a demo store, so no payment or order is processed.')
+    if (!user) return navigate('/login', { state: { from: '/cart' } })
+    setPlacing(true)
+    setNotice(undefined)
+    try {
+      setPlaced(await placeOrder(promo?.code))
+    } catch (error) {
+      setNotice(
+        error instanceof ApiError ? error.message : 'Something went wrong. Please try again.',
+      )
+    } finally {
+      setPlacing(false)
+    }
+  }
 
   return (
     <Container className="py-12">
@@ -101,7 +142,7 @@ export default function CartPage() {
           className="divide-y divide-gold-300/70 self-start overflow-hidden rounded-2xl border border-gold-300/70 bg-white"
           itemClassName="flex animate-fade-up gap-4 bg-white p-4 sm:gap-6 sm:p-6"
         >
-          {({ item, product, size, lineTotal }) =>
+          {({ item, product, size }) =>
             product && size ? (
               <>
                 <Link
@@ -129,10 +170,16 @@ export default function CartPage() {
                         </Link>
                       </h2>
                       <p className="text-sm text-neutral-700">
-                        {product.concentration} · {item.ml} ml · {formatPrice(size.price)} each
+                        {product.concentration} · {item.ml} ml ·{' '}
+                        {formatPrice(
+                          quoted.get(`${item.productId}:${item.ml}`)?.unitPrice ?? size.price,
+                        )}{' '}
+                        each
                       </p>
                     </div>
-                    <p className="font-semibold">{formatPrice(lineTotal)}</p>
+                    <p className="font-semibold">
+                      {formatPrice(quoted.get(`${item.productId}:${item.ml}`)?.lineTotal ?? 0)}
+                    </p>
                   </div>
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
                     <QuantityStepper
@@ -199,14 +246,31 @@ export default function CartPage() {
           <Button
             size="lg"
             className="mt-6 w-full"
-            disabled={!canCheckout}
-            onClick={() => setNotice(true)}
+            disabled={!canCheckout || !cartReady || placing || quote.isPlaceholderData}
+            onClick={() => void checkout()}
           >
-            Checkout
+            {placing ? 'Placing order…' : ordering ? 'Place demo order' : 'Checkout'}
           </Button>
+          {ordering && (
+            <p className="mt-3 text-sm text-neutral-700">
+              No card needed. Nothing is charged or shipped.
+            </p>
+          )}
           <p role="status" className="mt-3 text-sm text-neutral-700">
-            {notice && 'This is a demo store, so no payment or order is processed.'}
+            {notice}
           </p>
+          {ordering && syncFailed && (
+            <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">
+              We could not save your cart.{' '}
+              <button
+                type="button"
+                className="font-semibold underline"
+                onClick={() => void retryCart()}
+              >
+                Try again
+              </button>
+            </p>
+          )}
           <button
             type="button"
             onClick={clear}
@@ -215,6 +279,26 @@ export default function CartPage() {
             Empty cart
           </button>
         </aside>
+      </div>
+    </Container>
+  )
+}
+
+function OrderPlaced({ order }: { order: Order }) {
+  return (
+    <Container className="animate-fade-up py-14 text-center">
+      <h1 className="text-4xl sm:text-5xl">Order #{order.id} placed</h1>
+      <p role="status" className="mx-auto mt-3 max-w-md text-neutral-700">
+        Total {formatPrice(order.total)}. This is a demo store: nothing is charged and nothing is
+        shipped.
+      </p>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <ButtonLink to="/account" size="lg">
+          See your orders
+        </ButtonLink>
+        <ButtonLink to="/collection" size="lg" variant="outline">
+          Continue shopping
+        </ButtonLink>
       </div>
     </Container>
   )

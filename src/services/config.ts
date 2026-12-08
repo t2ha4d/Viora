@@ -1,6 +1,6 @@
 /**
- * Where the data comes from. With VITE_API_BASE_URL set, the catalogue comes from the API
- * (server/); the other services are still local demos.
+ * Where the data comes from. With VITE_API_BASE_URL set, the catalogue, accounts, cart and orders
+ * come from the API (server/); without it they are local demos.
  */
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
 

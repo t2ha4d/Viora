@@ -36,7 +36,7 @@ describe('CartDrawer', () => {
     act(() => useCartDrawer.getState().show())
     expect(await screen.findByText('Gabrielle Essence', { selector: 'p' })).toBeInTheDocument()
     expect(screen.getByRole('dialog', { name: 'Your cart' })).toHaveAttribute('open')
-    expect(screen.getAllByText('$284')).toHaveLength(2)
+    expect(await screen.findAllByText('$284')).toHaveLength(2)
 
     await userEvent.click(screen.getByRole('button', { name: 'Close cart' }))
     expect(useCartDrawer.getState().open).toBe(false)

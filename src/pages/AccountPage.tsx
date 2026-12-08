@@ -3,12 +3,14 @@ import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate } from 'react-router-dom'
+import { OrderHistory } from '@/components/account/OrderHistory'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { Button } from '@/components/ui/Button'
 import { PasswordInput } from '@/components/ui/PasswordInput'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { deleteAccountSchema, type DeleteAccountValues } from '@/lib/validation'
 import { ApiError, authService } from '@/services'
+import { shopService } from '@/services/shopService'
 import { useAuthStore } from '@/store/authStore'
 
 export default function AccountPage() {
@@ -53,10 +55,11 @@ export default function AccountPage() {
         </Link>
       }
     >
+      {shopService.online && <OrderHistory email={user.email} />}
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
         <h2 className="text-2xl text-white">Delete my account</h2>
         <p className="text-sm text-gold-100">
-          This removes your name, email and password for good. Enter your password to confirm.
+          This removes your account, saved cart and orders for good. Enter your password to confirm.
         </p>
         <PasswordInput
           label="Password"
