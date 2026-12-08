@@ -1,6 +1,6 @@
 # Viora API
 
-Express + TypeScript + Prisma on PostgreSQL. Phase 1: the catalogue.
+Express + TypeScript + Prisma on PostgreSQL. It serves the catalogue. See the [main README](../README.md) for the architecture.
 
 | Request                | Returns                |
 | ---------------------- | ---------------------- |

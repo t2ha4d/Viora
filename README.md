@@ -1,11 +1,13 @@
 # Viora
 
-A luxury perfume storefront built with **React, TypeScript and Tailwind CSS**. Browse 15 fragrances, filter and search them, take a three-question scent quiz, and manage a persistent cart with a promo code. The gold and navy identity comes from the original student project this one grew out of.
+A full-stack luxury perfume storefront: a **React and TypeScript** front end, an **Express** REST API and a **PostgreSQL** database through **Prisma**. Browse 15 fragrances, filter and search them, take a three-question scent quiz, and manage a persistent cart with a promo code. The gold and navy identity comes from the original student project this one grew out of.
+
+**Live demo: [viora-one-steel.vercel.app](https://viora-one-steel.vercel.app)**
 
 > **This is a non-commercial demo project, not a real store.**
 >
 > - **The data is illustrative.** Prices, sizes, ratings, review counts, descriptions, notes and testimonials are made up for the demo.
-> - **Login and signup are simulated.** There is no backend and no account database. Any valid input succeeds, the password is discarded and never stored, and only a name and email are kept in `localStorage`.
+> - **Login and signup are still simulated.** The API serves the catalogue only; there is no account database yet. Any valid input succeeds, the password is discarded and never stored, and only a name and email are kept in `localStorage`. Please do not type a real password.
 > - **There is no checkout.** The cart is real; paying is not. The promo code `VIORA10` is a demo.
 > - Product images, brand names and logos belong to their respective owners and are used here for demonstration only ([logo sources](src/assets/brands/SOURCES.md)). The Viora bottle is a fictional product; its pictures are AI-generated renders.
 
@@ -30,6 +32,26 @@ A luxury perfume storefront built with **React, TypeScript and Tailwind CSS**. B
 
 </details>
 
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser<br/>React app] -->|/api/*| V[Vercel: storefront<br/>static files + rewrite]
+  V --> A[Vercel: API<br/>Express, Frankfurt]
+  A -->|Prisma| D[(Neon PostgreSQL<br/>Frankfurt)]
+```
+
+- **Two Vercel projects, one repository.** The storefront is built from the root and the API from `server/`.
+- **One origin for the browser.** The storefront forwards `/api/*` to the API, so there is no CORS setup.
+- **What comes from the database:** brands, products with their sizes and prices, and signature ingredients. Product photos ship with the front end. Cart, promo code, login and the preferences form still run in the browser.
+
+| Endpoint               | Returns                |
+| ---------------------- | ---------------------- |
+| `GET /api/health`      | `{ "ok": true }`       |
+| `GET /api/brands`      | all brands             |
+| `GET /api/products`    | all products and sizes |
+| `GET /api/ingredients` | signature ingredients  |
+
 ## Features
 
 **Store**
@@ -53,62 +75,124 @@ A luxury perfume storefront built with **React, TypeScript and Tailwind CSS**. B
 
 ## Stack
 
-| Area    | Choice                                                                 |
-| ------- | ---------------------------------------------------------------------- |
-| Build   | Vite 8                                                                 |
-| UI      | React 19, TypeScript (strict)                                          |
-| Styling | Tailwind CSS v4 with design tokens in `src/index.css`, Headless UI     |
-| Motion  | Motion (scroll-linked) and CSS animations                              |
-| Routing | React Router 7 (data router, lazy-loaded routes)                       |
-| Data    | TanStack Query over an async services layer                            |
-| State   | Zustand (`persist` middleware) for cart and auth                       |
-| Forms   | React Hook Form + Zod                                                  |
-| Quality | ESLint 10 (flat config), Prettier, Vitest + Testing Library, GitHub CI |
-| Images  | AVIF and WebP at multiple widths via `sharp`, `srcset`, lazy loading   |
+**Front end**
 
-## Getting started
+| Area    | Choice                                                               |
+| ------- | -------------------------------------------------------------------- |
+| Build   | Vite 8                                                               |
+| UI      | React 19, TypeScript (strict)                                        |
+| Styling | Tailwind CSS v4 with design tokens in `src/index.css`, Headless UI   |
+| Motion  | Motion (scroll-linked) and CSS animations                            |
+| Routing | React Router 7 (data router, lazy-loaded routes)                     |
+| Data    | TanStack Query over an async services layer                          |
+| State   | Zustand (`persist` middleware) for cart and auth                     |
+| Forms   | React Hook Form + Zod                                                |
+| Images  | AVIF and WebP at multiple widths via `sharp`, `srcset`, lazy loading |
 
-Requires **Node 22.18 or newer** (the SEO script imports TypeScript data files directly).
+**Back end and tooling**
+
+| Area     | Choice                                                                           |
+| -------- | -------------------------------------------------------------------------------- |
+| API      | Node.js, Express 5, TypeScript, Helmet                                           |
+| Database | PostgreSQL with Prisma 7 (migrations and seed script)                            |
+| Hosting  | Vercel (storefront and API), Neon (database)                                     |
+| Quality  | ESLint 10 (flat config), Prettier, Vitest, Testing Library, Supertest, GitHub CI |
+
+## Running locally
+
+Requires **Node 22.18 or newer**.
+
+### Front end only
+
+No database needed: without `VITE_API_BASE_URL` the shop uses its bundled demo catalogue.
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
 ```
 
-| Script              | What it does                                                        |
+### Full stack
+
+You need a PostgreSQL database of your own: a local one, or a free [Neon](https://neon.com) project.
+
+1. Install and configure the API.
+
+   ```bash
+   cd server
+   npm install
+   cp .env.example .env
+   ```
+
+2. Fill in `server/.env`, which git ignores:
+
+   | Variable       | Value                                                        |
+   | -------------- | ------------------------------------------------------------ |
+   | `DATABASE_URL` | connection used by the running API (pooled, on Neon)         |
+   | `DIRECT_URL`   | direct connection used by migrations (same value when local) |
+
+3. Create the tables, fill them and start the API on port 3001.
+
+   ```bash
+   npm run db:deploy
+   npm run db:seed
+   npm run dev
+   ```
+
+4. In a second terminal, in the repository root, create `.env.local` containing `VITE_API_BASE_URL=/api`, then run `npm install` and `npm run dev`. The dev server forwards `/api` to port 3001.
+
+### Scripts
+
+| Script (root)       | What it does                                                        |
 | ------------------- | ------------------------------------------------------------------- |
 | `npm run dev`       | Start the dev server                                                |
 | `npm run build`     | Generate `sitemap.xml` / `robots.txt`, type-check, build to `dist/` |
 | `npm run preview`   | Serve the production build at http://localhost:4173                 |
-| `npm run lint`      | ESLint                                                              |
+| `npm run lint`      | ESLint, including `server/`                                         |
 | `npm run format`    | Prettier (`format:check` to verify only)                            |
-| `npm test`          | Run the Vitest suite once (`test:watch` for watch mode)             |
+| `npm test`          | Run the front-end tests once (`test:watch` for watch mode)          |
 | `npm run typecheck` | TypeScript project build, no emit                                   |
 | `npm run images`    | Regenerate the optimised images from `assets-src/`                  |
 
+| Script (`server/`)   | What it does                             |
+| -------------------- | ---------------------------------------- |
+| `npm run dev`        | Start the API and reload on changes      |
+| `npm test`           | Run the API tests (no database needed)   |
+| `npm run typecheck`  | Type-check the API                       |
+| `npm run db:migrate` | Create a migration after a schema change |
+| `npm run db:deploy`  | Apply existing migrations                |
+| `npm run db:seed`    | Copy `src/data` into the database        |
+
 `node scripts/cut-out-viora.mjs` cuts the Viora bottle and its cap out of their backdrop; run it before `npm run images` if those originals change.
 
-Copy `.env.example` to `.env.local` to configure the site URL used for canonical links, Open Graph tags and the sitemap. `VITE_MOCK_LATENCY_MS` adds artificial delay so you can see the loading skeletons.
+In `.env.local`, `VITE_SITE_URL` sets the address used for canonical links, Open Graph tags and the sitemap. `VITE_MOCK_LATENCY_MS` delays the local services so you can see the loading skeletons.
 
 ## Project structure
 
 ```
-src/
+src/            front end
   components/   ui/ (design system), layout/, home/, product/, collection/, cart/, quiz/, auth/, motion/, seo/
   pages/        one file per route, lazy-loaded
-  services/     products, auth, promo codes, preferences: async contracts + local implementations
+  services/     products, auth, promo codes, preferences: async contracts and their implementations
   hooks/        TanStack Query hooks, URL-synced filters, page metadata
   store/        Zustand stores (cart, auth)
   lib/          pure logic: filtering, cart maths, quiz scoring, validation, timing constants
-  data/         typed demo catalogue, brands, ingredients, testimonials
+  data/         typed demo catalogue, brands, ingredients, testimonials (also seeds the database)
   types/        shared domain types
   assets/       generated images (originals live in assets-src/) and brand logos
+server/         REST API, with its own package.json
+  prisma/       schema, migrations, seed
+  src/          Express app, routes, database access
+  tests/        API tests
 scripts/        image cut-out and optimisation, OG image, sitemap and robots generation
 ```
 
 ## Design decisions
 
-- **Services layer is the API seam.** Pages never touch the data files; they call hooks that call the services. Each is an interface with a local implementation. Moving to a real backend means implementing the interface with `fetch` and changing the single `export const xService = ...` line, without editing any page.
+- **Services layer is the API seam.** Pages never touch the data; they call hooks that call the services. Moving the catalogue to the API changed the service behind that contract, not the pages. The bundled catalogue remains for running without a backend.
+- **Money is stored as whole cents.** `price_cents` is an integer; the API converts to dollars on the way out.
+- **Errors stay on the server.** The API logs the details and answers with a generic message.
+- **Cached at the edge.** Catalogue responses are kept by Vercel's CDN for five minutes (and served stale while refreshing), which spares the free database. The cost is that an edit takes a few minutes to appear.
+- **Filtering stays in the browser.** With 15 products one request is enough; a large catalogue would need filtering and pagination in the API.
 - **Filters in the URL.** `parseFilters` / `toSearchParams` turn query params into a typed filter object and back, ignoring invalid values and omitting defaults. The same pure functions are unit tested.
 - **Persisted data is untrusted.** The cart store sanitises what it reads back (types, quantity range, duplicates), and prices come from the catalogue at render time, so edited storage can't change what an item costs. Only a promo code is stored; the promo service decides what it is worth.
 - **Scroll effects stay out of the way.** Nothing intercepts the wheel or touch. Pinned sections use `position: sticky`, and moving parts animate `transform` and `opacity`.
@@ -117,7 +201,7 @@ scripts/        image cut-out and optimisation, OG image, sitemap and robots gen
 
 ## Quality
 
-**Lighthouse** (production build served locally, Chrome, median of 5 runs):
+**Lighthouse** (front end with its bundled catalogue, measured before the API was added; production build served locally, Chrome, median of 5 runs):
 
 | Page       | Performance, mobile | Performance, desktop | Accessibility | Best practices | SEO |
 | ---------- | :-----------------: | :------------------: | :-----------: | :------------: | :-: |
@@ -129,19 +213,24 @@ On the mobile profile the home page transfers 387 KB, with Largest Contentful Pa
 
 **Accessibility:** axe-core reports no violations on 10 routes at both 375px and 1440px.
 
-**Tests:** `npm test` runs 86 tests covering catalogue filtering and URL parsing, cart maths, discounts and sanitising, quiz scoring, validation, the cart store (including tampered and corrupt storage), the services (including failures), product titles, and the interactive components. GitHub Actions runs lint, format check, tests and build on pushes to `main` and on pull requests.
+**Tests:** the front end has 89 tests covering catalogue filtering and URL parsing, cart maths, discounts and sanitising, quiz scoring, validation, the cart store (including tampered and corrupt storage), the services (including failures and the API source), product titles, and the interactive components. The API has 4 tests covering responses, headers, error handling and data conversion. GitHub Actions checks both on pushes to `main` and on pull requests.
 
 ## Deploying
 
-`vercel.json` sends every path to the app, so inner links open directly. Set `VITE_SITE_URL` to the public address before building; without it the sitemap and `robots.txt` carry a placeholder domain.
+| Vercel project | Root directory | Environment variables                     |
+| -------------- | -------------- | ----------------------------------------- |
+| Storefront     | repository     | `VITE_API_BASE_URL=/api`, `VITE_SITE_URL` |
+| API            | `server`       | `DATABASE_URL`                            |
+
+The root `vercel.json` forwards `/api/*` to the API's address (change it if you deploy your own) and sends every other path to the app, so inner links open directly. Without `VITE_SITE_URL` the sitemap and `robots.txt` carry a placeholder domain. Migrations are applied from a developer machine with `npm run db:deploy`.
 
 ## Not implemented
 
-Checkout and payments, a real backend, account persistence, order history, and a wishlist. The services layer is built so the backend can be added later without touching the UI.
+Real accounts, a server-side cart, orders, payments and a wishlist. Accounts, cart and orders are the next two phases; payment will stay simulated.
 
 ## History
 
-Viora started as a static HTML/CSS student project. The original files are preserved in git history (commit `8f483d1`), and this version was rebuilt phase by phase: audit, scaffold, design system, data model, pages, services, SEO and accessibility, performance, then tests and documentation.
+Viora started as a static HTML/CSS student project. The original files are preserved in git history (commit `8f483d1`), and this version was rebuilt phase by phase: audit, scaffold, design system, data model, pages, services, SEO and accessibility, performance, tests and documentation, and then the API and database.
 
 ## Author
 
