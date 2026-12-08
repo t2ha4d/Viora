@@ -6,3 +6,8 @@ dist
 !.vscode/extensions.json
 public/sitemap.xml
 public/robots.txt
+
+# Secrets: never commit real environment files, at any depth.
+.env
+.env.*
+!.env.example
