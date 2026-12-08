@@ -3,6 +3,7 @@ import request from 'supertest'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Catalog } from '../src/catalog.js'
 import { registerRoutes } from '../src/routes.js'
+import { memoryShop } from './memoryShop.js'
 import { memoryAuth } from './memoryStore.js'
 
 const catalog: Catalog = {
@@ -17,7 +18,7 @@ const credentials = { email: 'sara@example.com', password: sara.password }
 
 function setup() {
   const auth = memoryAuth()
-  const app = registerRoutes(express(), { catalog, auth })
+  const app = registerRoutes(express(), { catalog, auth, shop: memoryShop() })
   // Keeps the session cookie like a browser would. (The test client's own jar will not return
   // a Secure cookie over plain http.)
   let token = ''
