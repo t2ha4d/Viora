@@ -70,3 +70,39 @@ model Ingredient {
 
   @@map("ingredients")
 }
+
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  /// Always stored in lower case.
+  email        String    @unique
+  /// argon2id; the password itself is never stored.
+  passwordHash String    @map("password_hash")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  sessions     Session[]
+
+  @@map("users")
+}
+
+model Session {
+  /// SHA-256 of the cookie value, so a copy of this table cannot be used to log in.
+  tokenHash String   @id @map("token_hash")
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// One row per counted attempt. It lives in the database because serverless instances share no memory.
+model LoginAttempt {
+  id        Int      @id @default(autoincrement())
+  /// A hash of what is being limited, so no email or address is kept here.
+  key       String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([key, createdAt])
+  @@map("login_attempts")
+}

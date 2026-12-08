@@ -21,6 +21,10 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
         <div className="mx-auto w-full max-w-md animate-fade-up rounded-3xl border border-white/20 bg-night-800/80 p-6 shadow-2xl shadow-black/40 sm:bg-white/10 sm:p-8 sm:backdrop-blur-xl">
           <h1 className="text-4xl text-white sm:text-5xl">{title}</h1>
           <p className="mt-2 text-gold-100">{subtitle}</p>
+          <p className="mt-5 rounded-xl border border-gold-300/60 bg-gold-500/15 p-3 text-sm text-gold-100">
+            <strong className="font-semibold text-gold-300">Demo project.</strong> Do not use a real
+            password. Make one up just for this site.
+          </p>
           <div className="mt-7">{children}</div>
           <p className="mt-7 text-center text-sm text-gold-100">{footer}</p>
         </div>

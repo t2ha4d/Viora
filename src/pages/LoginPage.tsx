@@ -10,6 +10,7 @@ import { PasswordInput } from '@/components/ui/PasswordInput'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { loginSchema, type LoginValues } from '@/lib/validation'
 import { ApiError, authService } from '@/services'
+import { API_BASE_URL } from '@/services/config'
 import { useAuthStore } from '@/store/authStore'
 
 export default function LoginPage() {
@@ -83,9 +84,11 @@ export default function LoginPage() {
         <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
           {isSubmitting ? 'Logging in…' : 'Log in'}
         </Button>
-        <p className="text-center text-xs text-gold-100">
-          Demo only: any valid email and password will work. Nothing is sent anywhere.
-        </p>
+        {!API_BASE_URL && (
+          <p className="text-center text-xs text-gold-100">
+            Demo only: any valid email and password will work. Nothing is sent anywhere.
+          </p>
+        )}
       </form>
     </AuthLayout>
   )
