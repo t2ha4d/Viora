@@ -26,6 +26,6 @@ ${paths.map((p) => `  <url><loc>${escape(site + p)}</loc></url>`).join('\n')}
 writeFileSync('public/sitemap.xml', xml)
 writeFileSync(
   'public/robots.txt',
-  `User-agent: *\nAllow: /\nDisallow: /cart\nDisallow: /login\nDisallow: /signup\n\nSitemap: ${site}/sitemap.xml\n`,
+  `User-agent: *\nAllow: /\nDisallow: /cart\nDisallow: /login\nDisallow: /signup\nDisallow: /account\n\nSitemap: ${site}/sitemap.xml\n`,
 )
 console.log(`SEO files written for ${site} (${paths.length} URLs)`)

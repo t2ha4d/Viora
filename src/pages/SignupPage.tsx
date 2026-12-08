@@ -88,7 +88,7 @@ export default function SignupPage() {
           {...register('confirmPassword')}
         />
         <Checkbox
-          label="I understand this is a demo store and no real account is created."
+          label="I understand this is a demo project, and I am not using a real password."
           error={errors.demoAck?.message}
           {...register('demoAck')}
         />

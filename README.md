@@ -7,7 +7,7 @@ A full-stack luxury perfume storefront: a **React and TypeScript** front end, an
 > **This is a non-commercial demo project, not a real store.**
 >
 > - **The data is illustrative.** Prices, sizes, ratings, review counts, descriptions, notes and testimonials are made up for the demo.
-> - **Login and signup are still simulated.** The API serves the catalogue only; there is no account database yet. Any valid input succeeds, the password is discarded and never stored, and only a name and email are kept in `localStorage`. Please do not type a real password.
+> - **Accounts are real, but this is still a demo: do not use a real password.** Passwords are stored only as argon2 hashes, there is no email verification or password reset, and you can delete your account at any time. (Run without a backend, login is simulated.)
 > - **There is no checkout.** The cart is real; paying is not. The promo code `VIORA10` is a demo.
 > - Product images, brand names and logos belong to their respective owners and are used here for demonstration only ([logo sources](src/assets/brands/SOURCES.md)). The Viora bottle is a fictional product; its pictures are AI-generated renders.
 
@@ -43,14 +43,19 @@ flowchart LR
 
 - **Two Vercel projects, one repository.** The storefront is built from the root and the API from `server/`.
 - **One origin for the browser.** The storefront forwards `/api/*` to the API, so there is no CORS setup.
-- **What comes from the database:** brands, products with their sizes and prices, and signature ingredients. Product photos ship with the front end. Cart, promo code, login and the preferences form still run in the browser.
+- **What comes from the database:** brands, products with their sizes and prices, signature ingredients, accounts and sessions. Product photos ship with the front end. Cart, promo code and the preferences form still run in the browser.
 
-| Endpoint               | Returns                |
-| ---------------------- | ---------------------- |
-| `GET /api/health`      | `{ "ok": true }`       |
-| `GET /api/brands`      | all brands             |
-| `GET /api/products`    | all products and sizes |
-| `GET /api/ingredients` | signature ingredients  |
+| Endpoint                | Returns                                 |
+| ----------------------- | --------------------------------------- |
+| `GET /api/health`       | `{ "ok": true }`                        |
+| `GET /api/brands`       | all brands                              |
+| `GET /api/products`     | all products and sizes                  |
+| `GET /api/ingredients`  | signature ingredients                   |
+| `POST /api/auth/signup` | creates an account and a session        |
+| `POST /api/auth/login`  | starts a session                        |
+| `POST /api/auth/logout` | ends it                                 |
+| `GET /api/auth/me`      | the logged-in user, or `null`           |
+| `DELETE /api/auth/me`   | deletes the account (password required) |
 
 ## Features
 
@@ -93,7 +98,7 @@ flowchart LR
 
 | Area     | Choice                                                                           |
 | -------- | -------------------------------------------------------------------------------- |
-| API      | Node.js, Express 5, TypeScript, Helmet                                           |
+| API      | Node.js, Express 5, TypeScript, Zod, argon2, Helmet                              |
 | Database | PostgreSQL with Prisma 7 (migrations and seed script)                            |
 | Hosting  | Vercel (storefront and API), Neon (database)                                     |
 | Quality  | ESLint 10 (flat config), Prettier, Vitest, Testing Library, Supertest, GitHub CI |
@@ -188,6 +193,9 @@ scripts/        image cut-out and optimisation, OG image, sitemap and robots gen
 
 ## Design decisions
 
+- **Sessions, not tokens in `localStorage`.** The cookie is `HttpOnly`, `Secure` and `SameSite=Lax`, and the database keeps only its SHA-256 hash, so logging out or deleting the account really ends access.
+- **Guessing is slowed down.** Five wrong passwords block that email from that address for 15 minutes. Counters live in the database because serverless instances share no memory.
+- **Changes must come from the shop.** Requests that modify data are refused unless their `Origin` is listed in `APP_ORIGINS`.
 - **Services layer is the API seam.** Pages never touch the data; they call hooks that call the services. Moving the catalogue to the API changed the service behind that contract, not the pages. The bundled catalogue remains for running without a backend.
 - **Money is stored as whole cents.** `price_cents` is an integer; the API converts to dollars on the way out.
 - **Errors stay on the server.** The API logs the details and answers with a generic message.
@@ -213,20 +221,20 @@ On the mobile profile the home page transfers 387 KB, with Largest Contentful Pa
 
 **Accessibility:** axe-core reports no violations on 10 routes at both 375px and 1440px.
 
-**Tests:** the front end has 89 tests covering catalogue filtering and URL parsing, cart maths, discounts and sanitising, quiz scoring, validation, the cart store (including tampered and corrupt storage), the services (including failures and the API source), product titles, and the interactive components. The API has 4 tests covering responses, headers, error handling and data conversion. GitHub Actions checks both on pushes to `main` and on pull requests.
+**Tests:** the front end has 95 tests covering catalogue filtering and URL parsing, cart maths, discounts and sanitising, quiz scoring, validation, the cart store (including tampered and corrupt storage), the services (including failures and the API source), product titles, and the interactive components. The API has 16 tests covering the catalogue, sign up and log in, sessions, rate limiting, request origins, account deletion and error handling. GitHub Actions checks both on pushes to `main` and on pull requests.
 
 ## Deploying
 
 | Vercel project | Root directory | Environment variables                     |
 | -------------- | -------------- | ----------------------------------------- |
 | Storefront     | repository     | `VITE_API_BASE_URL=/api`, `VITE_SITE_URL` |
-| API            | `server`       | `DATABASE_URL`                            |
+| API            | `server`       | `DATABASE_URL`, `APP_ORIGINS`             |
 
 The root `vercel.json` forwards `/api/*` to the API's address (change it if you deploy your own) and sends every other path to the app, so inner links open directly. Without `VITE_SITE_URL` the sitemap and `robots.txt` carry a placeholder domain. Migrations are applied from a developer machine with `npm run db:deploy`.
 
 ## Not implemented
 
-Real accounts, a server-side cart, orders, payments and a wishlist. Accounts, cart and orders are the next two phases; payment will stay simulated.
+Email verification, password reset, a server-side cart, orders, payments and a wishlist. Cart and orders are the next phase; payment will stay simulated.
 
 ## History
 

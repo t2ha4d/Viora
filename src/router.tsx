@@ -20,6 +20,7 @@ const appRouter = createBrowserRouter([
       { path: 'cart', lazy: page(() => import('@/pages/CartPage')) },
       { path: 'login', lazy: page(() => import('@/pages/LoginPage')) },
       { path: 'signup', lazy: page(() => import('@/pages/SignupPage')) },
+      { path: 'account', lazy: page(() => import('@/pages/AccountPage')) },
       { path: '*', lazy: page(() => import('@/pages/NotFoundPage')) },
     ],
   },

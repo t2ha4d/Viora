@@ -152,18 +152,25 @@ export function Header() {
             )}
           </Link>
           {user ? (
-            <button
-              type="button"
-              className={iconLink}
-              aria-label={`Log out ${user.name}`}
-              title={`Log out ${user.name}`}
-              onClick={() => {
-                void authService.logout()
-                signOut()
-              }}
-            >
-              <LogOut size={20} aria-hidden="true" />
-            </button>
+            <>
+              <Link to="/account" className={iconLink} aria-label="Your account" title={user.name}>
+                <User size={20} aria-hidden="true" />
+              </Link>
+              <button
+                type="button"
+                className={iconLink}
+                aria-label={`Log out ${user.name}`}
+                title={`Log out ${user.name}`}
+                onClick={() => {
+                  // Shown as logged out only once the server has ended the session.
+                  authService.logout().then(signOut, () => {
+                    window.alert('We could not log you out. Please try again.')
+                  })
+                }}
+              >
+                <LogOut size={20} aria-hidden="true" />
+              </button>
+            </>
           ) : (
             <>
               <Link to="/login" className={cn(iconLink, 'sm:hidden')} aria-label="Log in">

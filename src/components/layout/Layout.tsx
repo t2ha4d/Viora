@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
+import { useSessionSync } from '@/hooks/useSessionSync'
 import { useCartDrawer } from '@/store/cartDrawerStore'
 import { BackToTop } from './BackToTop'
 import { Footer } from './Footer'
@@ -14,6 +15,7 @@ export function Layout() {
   const { pathname } = useLocation()
   const previousPath = useRef(pathname)
   const drawerRequested = useCartDrawer((state) => state.requested)
+  useSessionSync()
 
   // Move focus to the new page's content after client-side navigation, so keyboard and
   // screen reader users start at the top of the page instead of on the old link.

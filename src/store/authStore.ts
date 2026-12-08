@@ -13,8 +13,8 @@ interface AuthState {
 }
 
 /**
- * Demo-only session. There is no backend: nothing is verified, and passwords are
- * never stored or sent anywhere. Only the display name and email are kept.
+ * Who the interface shows as logged in: only the name and email, never a password or a token.
+ * With the API, the session itself is an HttpOnly cookie and the server decides.
  */
 export const useAuthStore = create<AuthState>()(
   persist(

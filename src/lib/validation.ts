@@ -44,6 +44,11 @@ export const preferencesSchema = z.object({
   family: z.enum(['Floral', 'Oriental', 'Woody', 'Aromatic', 'Fruity'], 'Choose a scent family.'),
 })
 
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, 'Enter your password.'),
+})
+
+export type DeleteAccountValues = z.infer<typeof deleteAccountSchema>
 export type PreferencesValues = z.infer<typeof preferencesSchema>
 export type LoginValues = z.infer<typeof loginSchema>
 export type SignupValues = z.infer<typeof signupSchema>
